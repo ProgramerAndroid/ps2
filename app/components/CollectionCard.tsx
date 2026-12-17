@@ -1,6 +1,8 @@
 import { gql, type StorefrontApi } from "@shopify/hydrogen";
 import { Link } from "react-router";
 
+import { useTranslator, type Translator } from "~/lib/i18n";
+
 export const COLLECTION_CARD_PRODUCT_COUNT_LIMIT = 100;
 
 export const COLLECTION_CARD_FRAGMENT = gql(`
@@ -48,17 +50,22 @@ export type CollectionCardProps = {
   useProductImageFallback?: boolean;
 };
 
-function productCountText(collection: CollectionCardData, productCount?: number) {
+function productCountText(
+  collection: CollectionCardData,
+  productCount: number | undefined,
+  translator: Translator,
+) {
   if (typeof productCount === "number") {
-    return `${productCount} ${productCount === 1 ? "product" : "products"}`;
+    return translator.plural("collection.productCount", productCount);
   }
 
   if (collection.productCountProbe.pageInfo.hasNextPage) {
-    return `${COLLECTION_CARD_PRODUCT_COUNT_LIMIT}+ products`;
+    return translator.t("collection.productCountLimit", {
+      limit: COLLECTION_CARD_PRODUCT_COUNT_LIMIT,
+    });
   }
 
-  const count = collection.productCountProbe.nodes.length;
-  return `${count} ${count === 1 ? "product" : "products"}`;
+  return translator.plural("collection.productCount", collection.productCountProbe.nodes.length);
 }
 
 export function CollectionCard({
@@ -67,6 +74,7 @@ export function CollectionCard({
   productCount,
   useProductImageFallback = true,
 }: CollectionCardProps) {
+  const translator = useTranslator();
   const fallbackImage = useProductImageFallback
     ? (collection.products.nodes[0]?.featuredImage ?? null)
     : null;
@@ -100,7 +108,7 @@ export function CollectionCard({
       <div className="text-interactive-text absolute inset-x-0 bottom-0 z-10 p-4 text-left">
         <h3 className="type-body-lg font-medium">{collection.title}</h3>
         <p className="type-body-sm mt-0.5 opacity-80">
-          {productCountText(collection, productCount)}
+          {productCountText(collection, productCount, translator)}
         </p>
       </div>
     </Link>

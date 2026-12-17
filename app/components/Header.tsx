@@ -3,23 +3,17 @@ import { Link } from "react-router";
 
 import { useCart } from "~/lib/cart";
 import { CART_DRAWER_ID, SEARCH_DRAWER_ID, openDialogFromLinkClick } from "~/lib/cart-drawer";
+import { useTranslator } from "~/lib/i18n";
 import type { StorefrontShop } from "~/lib/storefront-shop";
 
 import { MobileNav, MobileNavTrigger } from "./MobileNav";
-
-function cartCountLabel(count: number) {
-  return count === 1 ? "Cart (1 item)" : `Cart (${count} items)`;
-}
-
-function liveCartCountLabel(count: number) {
-  return count === 1 ? "1 item in cart" : `${count} items in cart`;
-}
 
 function displayCount(count: number) {
   return count > 99 ? "99+" : String(count);
 }
 
 export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
+  const { t, plural } = useTranslator();
   const totalQuantity = useCart((state) => state.data.totalQuantity);
   const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
   const logo = shopInfo.logo;
@@ -60,7 +54,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
         </div>
 
         <nav
-          aria-label="Main navigation"
+          aria-label={t("header.mainNav")}
           className="mx-8 hidden min-w-0 flex-1 items-center gap-8 overflow-x-auto md:flex"
           data-desktop-nav
         >
@@ -68,7 +62,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             to="/collections"
             className="text-on-surface focus-visible:outline-accent shrink-0 rounded-sm text-sm font-normal whitespace-nowrap no-underline hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
           >
-            Collections
+            {t("nav.collections")}
           </Link>
         </nav>
 
@@ -76,7 +70,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           <Link
             to="/search"
             className="button-icon focus-visible:outline-accent inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-2 rounded font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
-            aria-label="Search"
+            aria-label={t("common.search")}
             aria-controls={SEARCH_DRAWER_ID}
             aria-haspopup="dialog"
             data-testid="search-trigger"
@@ -87,21 +81,21 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           <Link
             to="/about"
             className="text-on-surface focus-visible:outline-accent inline-flex h-11 w-11 items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
-            aria-label="About"
+            aria-label={t("nav.about")}
           >
             <img src="/icons/icon-about.svg" alt="" className="size-5" aria-hidden="true" />
           </Link>
           <Link
             to="/account"
             className="text-on-surface focus-visible:outline-accent inline-flex h-11 w-11 items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
-            aria-label="Account"
+            aria-label={t("nav.account")}
           >
             <img src="/icons/icon-user.svg" alt="" className="size-5" aria-hidden="true" />
           </Link>
           <Link
             to="/cart"
             className="text-on-surface focus-visible:outline-accent relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition motion-safe:active:scale-[0.97]"
-            aria-label={cartCountLabel(totalQuantity)}
+            aria-label={plural("header.cartLabel", totalQuantity)}
             aria-controls={CART_DRAWER_ID}
             aria-haspopup="dialog"
             data-testid="cart-trigger"
@@ -120,7 +114,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             </span>
           </Link>
           <span aria-live="polite" aria-atomic="true" className="sr-only">
-            {liveCartCountLabel(totalQuantity)}
+            {plural("header.liveCart", totalQuantity)}
           </span>
         </div>
       </div>

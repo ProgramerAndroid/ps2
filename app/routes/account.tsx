@@ -2,6 +2,12 @@ import { gql } from "@shopify/hydrogen/customer-account";
 import { Link, useNavigation } from "react-router";
 
 import { customerAccountContext } from "~/lib/customer-account";
+import {
+  createTranslator,
+  resolveLocale,
+  translatorFromRootMatch,
+  useTranslator,
+} from "~/lib/i18n";
 import { formatPrice } from "~/lib/money";
 
 import type { Route } from "./+types/account";
@@ -46,19 +52,19 @@ const ACCOUNT_QUERY = gql(`
   }
 `);
 
-const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
-
 const buttonClass =
   "rounded-button focus-visible:outline-accent inline-flex h-11 items-center justify-center px-5 text-sm font-medium no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]";
 
-export function meta({}: Route.MetaArgs) {
-  return [{ title: "Account · CORE" }];
+export function meta({ matches }: Route.MetaArgs) {
+  const { t } = translatorFromRootMatch(matches[0]);
+  return [{ title: `${t("account.title")} · CORE` }];
 }
 
 export async function loader({ context, request }: Route.LoaderArgs) {
   const customerAccount = context.get(customerAccountContext);
   if (!customerAccount) return { status: "unavailable" } as const;
 
+  const { t } = createTranslator(resolveLocale(request.headers.get("accept-language")));
   const { client, session, sessionManager, requestContext } = customerAccount;
   // Reading the token marks the response as personalized, so it is never cached.
   const accessToken = await session.getOrRefreshAccessToken(sessionManager, requestContext);
@@ -75,25 +81,29 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   try {
     const { data, errors } = await client.graphql(ACCOUNT_QUERY, { accessToken, variables });
     if (errors || !data.customer) {
-      return { status: "error", message: errors?.[0]?.message ?? "Customer not found." } as const;
+      return {
+        status: "error",
+        message: errors?.[0]?.message ?? t("account.customerNotFound"),
+      } as const;
     }
     return { status: "signed-in", customer: data.customer } as const;
   } catch {
     return {
       status: "error",
-      message: "We couldn't load your account. Try again later.",
+      message: t("account.loadError"),
     } as const;
   }
 }
 
 export default function AccountRoute({ loaderData }: Route.ComponentProps) {
+  const { t } = useTranslator();
   return (
     <main
       id="main-content"
       tabIndex={-1}
       className="max-w-page px-margin mx-auto w-full flex-1 py-12"
     >
-      <h1 className="type-display text-on-surface mb-8">Account</h1>
+      <h1 className="type-display text-on-surface mb-8">{t("account.title")}</h1>
       {loaderData.status === "unavailable" ? <Unavailable /> : null}
       {loaderData.status === "signed-out" ? <SignIn loginFailed={loaderData.loginFailed} /> : null}
       {loaderData.status === "error" ? (
@@ -109,6 +119,7 @@ export default function AccountRoute({ loaderData }: Route.ComponentProps) {
   );
 }
 
+// Developer-facing setup notice, shown only when Customer Accounts are not configured.
 function Unavailable() {
   return (
     <section className="border-border rounded border p-8" aria-labelledby="unavailable-heading">
@@ -125,31 +136,33 @@ function Unavailable() {
 }
 
 function SignIn({ loginFailed }: { loginFailed: boolean }) {
+  const { t } = useTranslator();
   return (
     <section className="border-border rounded border p-8" aria-labelledby="sign-in-heading">
       <h2 id="sign-in-heading" className="type-heading-md text-on-surface mb-3">
-        Sign in
+        {t("account.signIn")}
       </h2>
-      <p className="text-on-surface-secondary mb-6 max-w-xl">Sign in to see your orders.</p>
+      <p className="text-on-surface-secondary mb-6 max-w-xl">{t("account.signInHint")}</p>
       {loginFailed ? (
         <p role="alert" className="border-border bg-surface-secondary mb-6 rounded border p-4">
-          We couldn&apos;t sign you in. Try again.
+          {t("account.loginFailed")}
         </p>
       ) : null}
       {/* A plain <a>: the OAuth redirect needs a full page navigation. */}
       <a href="/account/login" className={`button-primary ${buttonClass}`}>
-        Sign in
+        {t("account.signIn")}
       </a>
     </section>
   );
 }
 
 function LogoutForm() {
+  const { t } = useTranslator();
   // A plain <form>: the logout redirect needs a full page navigation.
   return (
     <form method="post" action="/account/logout" className="mt-6">
       <button type="submit" className={`button-outline cursor-pointer ${buttonClass}`}>
-        Log out
+        {t("account.logout")}
       </button>
     </form>
   );
@@ -158,13 +171,14 @@ function LogoutForm() {
 type Customer = Extract<Route.ComponentProps["loaderData"], { status: "signed-in" }>["customer"];
 
 function Customer({ customer }: { customer: Customer }) {
+  const { t } = useTranslator();
   const name = [customer.firstName, customer.lastName].filter(Boolean).join(" ");
 
   return (
     <div className="grid gap-12 lg:grid-cols-[1fr_2fr]">
       <section aria-labelledby="profile-heading">
         <h2 id="profile-heading" className="type-heading-md text-on-surface mb-3">
-          {name || "Your account"}
+          {name || t("account.yourAccount")}
         </h2>
         {customer.emailAddress?.emailAddress ? (
           <p className="text-on-surface-secondary">{customer.emailAddress.emailAddress}</p>
@@ -177,20 +191,25 @@ function Customer({ customer }: { customer: Customer }) {
 }
 
 function Orders({ orders }: { orders: Customer["orders"] }) {
+  const { t, intlLocale } = useTranslator();
   const navigation = useNavigation();
   const isPaging = navigation.state === "loading" && navigation.location?.pathname === "/account";
   const { pageInfo } = orders;
+  const dateFormat = new Intl.DateTimeFormat(intlLocale, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
 
   return (
     <section aria-labelledby="orders-heading">
       <h2 id="orders-heading" className="type-heading-md text-on-surface mb-4">
-        Orders
+        {t("account.orders")}
       </h2>
       {orders.nodes.length === 0 ? (
         <div>
-          <p className="text-on-surface font-medium">You haven&apos;t placed any orders yet.</p>
+          <p className="text-on-surface font-medium">{t("account.noOrders")}</p>
           <Link to="/collections" className={`button-primary mt-6 ${buttonClass}`}>
-            Start shopping
+            {t("account.startShopping")}
           </Link>
         </div>
       ) : (
@@ -205,7 +224,7 @@ function Orders({ orders }: { orders: Customer["orders"] }) {
                 href={order.statusPageUrl}
                 className="text-on-surface font-medium underline-offset-4 hover:underline"
               >
-                Order {order.name}
+                {t("account.orderName", { name: order.name })}
               </a>
               <time dateTime={order.processedAt} className="text-on-surface-secondary text-sm">
                 {dateFormat.format(new Date(order.processedAt))}
@@ -214,21 +233,21 @@ function Orders({ orders }: { orders: Customer["orders"] }) {
                 {formatStatus(order.financialStatus)}
               </span>
               <span className="text-on-surface ms-auto font-medium">
-                {formatPrice(order.totalPrice)}
+                {formatPrice(order.totalPrice, intlLocale)}
               </span>
             </li>
           ))}
         </ul>
       )}
       {pageInfo.hasPreviousPage || pageInfo.hasNextPage ? (
-        <nav aria-label="Orders pagination" className="mt-6 flex justify-between gap-4">
+        <nav aria-label={t("account.paginationLabel")} className="mt-6 flex justify-between gap-4">
           {pageInfo.hasPreviousPage && pageInfo.startCursor ? (
             <Link
               to={`?before=${encodeURIComponent(pageInfo.startCursor)}`}
               preventScrollReset
               className={`button-outline ${buttonClass}`}
             >
-              Newer orders
+              {t("account.newerOrders")}
             </Link>
           ) : (
             <span />
@@ -239,7 +258,7 @@ function Orders({ orders }: { orders: Customer["orders"] }) {
               preventScrollReset
               className={`button-outline ${buttonClass}`}
             >
-              Older orders
+              {t("account.olderOrders")}
             </Link>
           ) : null}
         </nav>

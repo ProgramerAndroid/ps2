@@ -12,6 +12,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 
 import { ProductCard, PRODUCT_CARD_FRAGMENT } from "~/components/ProductCard";
 import { openCartDrawer } from "~/lib/cart-drawer";
+import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
 import { formatPrice, salePercent } from "~/lib/money";
 import { ProductProvider, useProductForm } from "~/lib/product";
 import { storefrontClientContext } from "~/lib/storefront";
@@ -135,11 +136,12 @@ const PRODUCT_QUERY = gql(
 
 export function meta({ matches }: Route.MetaArgs) {
   const shopName = getShopNameFromRootMatch(matches[0]);
+  const { t } = translatorFromRootMatch(matches[0]);
   return [
-    { title: formatPageTitle("Product", shopName) },
+    { title: formatPageTitle(t("page.product"), shopName) },
     {
       name: "description",
-      content: `Shop the ${shopName} product detail page.`,
+      content: t("product.metaDescription", { shop: shopName }),
     },
   ];
 }
@@ -275,6 +277,7 @@ function ProductGallery({
   product: ProductData;
   selectedVariant: ProductVariant | null;
 }) {
+  const { t } = useTranslator();
   const images = useGalleryImages(product, selectedVariant);
   const primaryImageUrl = images[0]?.url;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -306,7 +309,7 @@ function ProductGallery({
               key={image.url}
               role="group"
               aria-roledescription="slide"
-              aria-label={`Slide ${index + 1} of ${images.length}`}
+              aria-label={t("product.slide", { index: index + 1, total: images.length })}
               className="w-full shrink-0 snap-center contain-paint md:w-auto md:shrink"
             >
               <div className="bg-surface-secondary aspect-square overflow-hidden">
@@ -329,7 +332,7 @@ function ProductGallery({
             <div
               data-slideshow-dots
               role="group"
-              aria-label="Slideshow pagination"
+              aria-label={t("product.slideshowPagination")}
               className="flex items-center justify-center gap-2"
             >
               {images.map((image, index) => (
@@ -350,6 +353,7 @@ function PriceBlock({
   product: ProductData;
   selectedVariant: ProductVariant | null;
 }) {
+  const { t, intlLocale } = useTranslator();
   const price = selectedVariant?.price ?? product.priceRange.minVariantPrice;
   const compareAt = selectedVariant?.compareAtPrice;
   const percent = salePercent(price, compareAt);
@@ -360,21 +364,24 @@ function PriceBlock({
         {compareAt && percent ? (
           <>
             <span className="text-sale font-medium">
-              <span className="sr-only">Sale price: </span>
-              {formatPrice(price)}
+              <span className="sr-only">{t("product.salePriceLabel")}</span>
+              {formatPrice(price, intlLocale)}
             </span>
             <s className="text-compare text-sm">
-              <span className="sr-only">Regular price: </span>
-              {formatPrice(compareAt)}
+              <span className="sr-only">{t("product.regularPriceLabel")}</span>
+              {formatPrice(compareAt, intlLocale)}
             </s>
-            <span className="text-sale text-sm font-medium" aria-label={`Save ${percent}%`}>
+            <span
+              className="text-sale text-sm font-medium"
+              aria-label={t("product.save", { percent })}
+            >
               (-{percent}%)
             </span>
           </>
         ) : (
           <span className="text-on-surface font-medium">
-            <span className="sr-only">Price: </span>
-            {formatPrice(price)}
+            <span className="sr-only">{t("product.priceLabel")}</span>
+            {formatPrice(price, intlLocale)}
           </span>
         )}
       </div>
@@ -383,6 +390,7 @@ function PriceBlock({
 }
 
 function InventoryHint({ selectedVariant }: { selectedVariant: ProductVariant | null }) {
+  const { t } = useTranslator();
   if (!selectedVariant) return null;
   if (!selectedVariant.availableForSale) {
     return (
@@ -392,7 +400,7 @@ function InventoryHint({ selectedVariant }: { selectedVariant: ProductVariant | 
             className="bg-critical inline-block h-2 w-2 shrink-0 rounded-full"
             aria-hidden="true"
           />
-          <span className="text-critical font-medium">Out of stock</span>
+          <span className="text-critical font-medium">{t("product.outOfStock")}</span>
         </div>
       </div>
     );
@@ -408,7 +416,7 @@ function InventoryHint({ selectedVariant }: { selectedVariant: ProductVariant | 
           className="bg-warning inline-block h-2 w-2 shrink-0 rounded-full"
           aria-hidden="true"
         />
-        <span className="text-warning font-medium">Only {quantity} left in stock</span>
+        <span className="text-warning font-medium">{t("product.onlyLeft", { quantity })}</span>
       </div>
     </div>
   );
@@ -429,6 +437,7 @@ function isPlainActivation(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 function VariantOptions({ product }: { product: ProductData }) {
+  const { t } = useTranslator();
   const { options, register } = useProductForm();
   const swatches = useMemo(() => buildSwatchLookup(product), [product]);
   const location = useLocation();
@@ -495,11 +504,11 @@ function VariantOptions({ product }: { product: ProductData }) {
                     </span>
                     <span className="sr-only">
                       {valueName}
-                      {soldOut ? " (Sold out)" : ""}
+                      {soldOut ? t("product.soldOutSuffix") : ""}
                     </span>
                   </>
                 ) : (
-                  `${valueName}${soldOut ? " (Sold out)" : ""}`
+                  `${valueName}${soldOut ? t("product.soldOutSuffix") : ""}`
                 );
 
                 if (!isCrossProduct && !variantOption.exists) {
@@ -564,13 +573,14 @@ function QuantitySelector({
   quantity: number;
   setQuantity: (quantity: number) => void;
 }) {
+  const { t } = useTranslator();
   const { register } = useProductForm();
   const clamp = (value: number) => Math.min(99, Math.max(1, value));
 
   return (
     <div className="shrink-0">
       <label className="text-on-surface mb-2 block text-sm font-medium" htmlFor="quantity">
-        Quantity
+        {t("common.quantity")}
       </label>
       <div
         className="quantity-selector-outlined rounded-input inline-flex items-center"
@@ -579,7 +589,7 @@ function QuantitySelector({
         <button
           type="button"
           className="text-on-surface-secondary hover:text-on-surface inline-flex size-11 items-center justify-center disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-[color,transform] motion-safe:active:scale-[0.90]"
-          aria-label="Decrease quantity"
+          aria-label={t("product.decrease")}
           onClick={() => setQuantity(clamp(quantity - 1))}
           disabled={quantity <= 1}
         >
@@ -593,7 +603,7 @@ function QuantitySelector({
           max={99}
           step={1}
           className="number-reset text-on-surface h-11 w-12 rounded-none border-0 bg-transparent p-0 text-center text-sm"
-          aria-label="Quantity"
+          aria-label={t("common.quantity")}
           onChange={(event) =>
             setQuantity(clamp(Number.parseInt(event.currentTarget.value, 10) || 1))
           }
@@ -601,7 +611,7 @@ function QuantitySelector({
         <button
           type="button"
           className="text-on-surface-secondary hover:text-on-surface inline-flex size-11 items-center justify-center disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-[color,transform] motion-safe:active:scale-[0.90]"
-          aria-label="Increase quantity"
+          aria-label={t("product.increase")}
           onClick={() => setQuantity(clamp(quantity + 1))}
           disabled={quantity >= 99}
         >
@@ -623,9 +633,14 @@ function AddToCart({
   setQuantity: (quantity: number) => void;
   selectedVariant: ProductVariant | null;
 }) {
+  const { t } = useTranslator();
   const { options, register, formProps, errors, pending } = useProductForm();
   const addable = canAddToCart(product, options);
-  const buttonText = addable ? "Add to cart" : selectedVariant ? "Sold out" : "Select options";
+  const buttonText = addable
+    ? t("product.addToCart")
+    : selectedVariant
+      ? t("product.soldOut")
+      : t("product.selectOptions");
 
   return (
     <>
@@ -683,6 +698,7 @@ function ProductInfo({
   product: ProductData;
   selectedVariant: ProductVariant | null;
 }) {
+  const { t } = useTranslator();
   const [quantity, setQuantity] = useState(1);
 
   return (
@@ -717,10 +733,10 @@ function ProductInfo({
         />
       </div>
 
-      <h2 className="sr-only">Product details</h2>
+      <h2 className="sr-only">{t("product.details")}</h2>
       <details className="group border-border border-t border-b" name="product-details" open>
         <summary className="marker-hidden text-on-surface hover:text-on-surface-secondary flex cursor-pointer items-center justify-between px-1 py-4 text-sm font-medium">
-          <span className="text-sm font-medium">Description</span>
+          <span className="text-sm font-medium">{t("product.description")}</span>
           <span
             className="ms-4 size-4 shrink-0 group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
             aria-hidden="true"
@@ -754,6 +770,7 @@ function ProductPageContent({ product }: { product: ProductData }) {
 }
 
 function RelatedProducts({ products }: { products: RelatedProduct[] }) {
+  const { t } = useTranslator();
   if (products.length === 0) return null;
 
   return (
@@ -763,7 +780,7 @@ function RelatedProducts({ products }: { products: RelatedProduct[] }) {
           id="related-products-heading"
           className="type-heading-xl max-w-page px-margin mx-auto mb-8"
         >
-          More products
+          {t("product.more")}
         </h2>
         <div className="max-w-page px-margin mx-auto contain-paint">
           <ul

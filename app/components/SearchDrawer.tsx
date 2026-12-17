@@ -10,6 +10,7 @@ import { useRef } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { SEARCH_DRAWER_ID, closeSearchDrawer } from "~/lib/cart-drawer";
+import { useTranslator } from "~/lib/i18n";
 import { formatPrice } from "~/lib/money";
 import { describeSuggestions } from "~/lib/predictive-search";
 import { routeTemplates } from "~/lib/route-templates";
@@ -28,6 +29,7 @@ export function SearchDrawer() {
 }
 
 function SearchDialog() {
+  const { t } = useTranslator();
   const navigate = useNavigate();
   const { clear } = usePredictiveSearchActions();
   const { formProps, register } = usePredictiveSearchForm();
@@ -51,7 +53,7 @@ function SearchDialog() {
       <div className="flex h-full flex-col">
         <div className="flex shrink-0 items-center gap-2 py-2 ps-4 pe-2">
           <h2 id={TITLE_ID} className="sr-only">
-            Search
+            {t("common.search")}
           </h2>
           <form
             {...formProps({
@@ -65,7 +67,7 @@ function SearchDialog() {
             })}
           >
             <label htmlFor={INPUT_ID} className="sr-only">
-              Search products
+              {t("search.searchProducts")}
             </label>
             <span
               className="text-on-surface-secondary pointer-events-none absolute start-3 top-1/2 inline-flex size-5 -translate-y-1/2"
@@ -77,7 +79,7 @@ function SearchDialog() {
               ref={inputRef}
               {...register("query", {
                 id: INPUT_ID,
-                placeholder: "Search",
+                placeholder: t("common.search"),
                 "aria-controls": RESULTS_ID,
                 className: "h-11 w-full ps-10",
                 onKeyDown: (event) => {
@@ -95,7 +97,7 @@ function SearchDialog() {
             commandfor={SEARCH_DRAWER_ID}
             command="close"
             className="button-icon focus-visible:outline-accent inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
-            aria-label="Close"
+            aria-label={t("common.close")}
             onClick={() => closeSearchDrawer()}
           >
             <img src="/icons/icon-x.svg" alt="" className="size-5" aria-hidden="true" />
@@ -108,13 +110,15 @@ function SearchDialog() {
 }
 
 function SearchSuggestions() {
+  const translator = useTranslator();
+  const { t } = translator;
   const state = usePredictiveSearch();
   const { status, result, term } = state;
 
   return (
     <div id={RESULTS_ID} className="flex-1 overflow-y-auto p-4" aria-busy={status === "loading"}>
       <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {describeSuggestions(state)}
+        {describeSuggestions(state, translator)}
       </p>
       <SuggestionsBody status={status} result={result} />
       {term.length > 0 ? (
@@ -123,7 +127,7 @@ function SearchSuggestions() {
           className="text-on-surface focus-visible:outline-accent mt-4 inline-flex min-h-11 items-center text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           onClick={() => closeSearchDrawer()}
         >
-          View all results for “{term}”
+          {t("search.viewAll", { term })}
         </Link>
       ) : null}
     </div>
@@ -133,23 +137,28 @@ function SearchSuggestions() {
 type SuggestionsBodyProps = Pick<PredictiveSearchState, "status" | "result">;
 
 function SuggestionsBody({ status, result }: SuggestionsBodyProps) {
+  const { t } = useTranslator();
   switch (status) {
     case "idle":
       return null;
     case "error":
       return (
         <p role="alert" className="text-critical text-sm">
-          Suggestions are unavailable right now. Use the full search page instead.
+          {t("search.unavailable")}
         </p>
       );
     case "loading":
       if (result.items.products.length === 0) {
-        return <p className="text-on-surface-secondary text-sm">Searching…</p>;
+        return <p className="text-on-surface-secondary text-sm">{t("search.searching")}</p>;
       }
       return <SuggestionList products={result.items.products} term={result.term} stale />;
     case "success":
       if (result.items.products.length === 0) {
-        return <p className="text-on-surface-secondary text-sm">No results for “{result.term}”</p>;
+        return (
+          <p className="text-on-surface-secondary text-sm">
+            {t("search.noResults", { term: result.term })}
+          </p>
+        );
       }
       return <SuggestionList products={result.items.products} term={result.term} />;
   }
@@ -174,6 +183,7 @@ function SuggestionList({ products, term, stale = false }: SuggestionListProps) 
 }
 
 function SuggestionLink({ product, term }: { product: PredictiveSearchProductItem; term: string }) {
+  const { intlLocale } = useTranslator();
   const variant = product.selectedOrFirstAvailableVariant;
   const image = variant?.image ?? null;
 
@@ -200,7 +210,7 @@ function SuggestionLink({ product, term }: { product: PredictiveSearchProductIte
           {product.title}
         </span>
         {variant !== null ? (
-          <span className="text-on-surface-secondary text-sm">{formatPrice(variant.price)}</span>
+          <span className="text-on-surface-secondary text-sm">{formatPrice(variant.price, intlLocale)}</span>
         ) : null}
       </span>
     </Link>

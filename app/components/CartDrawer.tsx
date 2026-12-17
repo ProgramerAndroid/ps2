@@ -4,11 +4,13 @@ import { Link } from "react-router";
 
 import { useCart, useCartForm } from "~/lib/cart";
 import { closeCartDrawer, configureOpenCartAction, CART_DRAWER_ID } from "~/lib/cart-drawer";
+import { useTranslator } from "~/lib/i18n";
 import { formatPrice } from "~/lib/money";
 
 import { publishCartViewed } from "./AnalyticsTrackers";
 
 function CartErrorBanner() {
+  const { t } = useTranslator();
   const errors = useCart((state) => state.errors);
   const [dismissedAt, setDismissedAt] = useState(0);
   const messages = useMemo(() => {
@@ -33,7 +35,7 @@ function CartErrorBanner() {
           className="button-ghost focus-visible:outline-accent rounded px-2 py-1 text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           onClick={() => setDismissedAt(errors.lastUpdatedAt)}
         >
-          Dismiss
+          {t("common.dismiss")}
         </button>
       </div>
     </div>
@@ -49,6 +51,7 @@ function hasPendingCost(pending: {
 }
 
 function useCartStatusMessage(): string {
+  const { t } = useTranslator();
   const pending = useCart((state) => state.pending);
   const revalidating = useCart((state) => "revalidating" in state && state.revalidating === true);
   const networkErrors = useCart((state) => state.errors.network);
@@ -59,8 +62,8 @@ function useCartStatusMessage(): string {
     if (isPending) setSawPending(true);
   }, [isPending]);
 
-  if (isPending) return "Updating cart totals";
-  if (sawPending && networkErrors.length === 0) return "Cart totals updated";
+  if (isPending) return t("cart.updating");
+  if (sawPending && networkErrors.length === 0) return t("cart.updated");
   return "";
 }
 
@@ -84,6 +87,7 @@ export function CartLineItem({
   line: CartLineView;
   emptyCartFocusId: string;
 }) {
+  const { t, intlLocale } = useTranslator();
   const { formProps, register } = useCartForm();
   const pendingLines = useCart((state) => state.pending.lines);
   const lineError = useCart((state) => state.errors.lines.get(line.id));
@@ -94,6 +98,7 @@ export function CartLineItem({
     ?.map((option: { name: string; value: string }) => option.value)
     .join(" / ");
   const errorId = `cart-line-error-${line.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+  const name = product?.title ?? merchandise?.title ?? t("common.item");
 
   // Removing a line unmounts the control that holds focus. Move focus to the same
   // control on a neighbouring line (or `emptyCartFocusId`) while the line still exists.
@@ -136,10 +141,10 @@ export function CartLineItem({
         <p className="type-body-sm text-on-surface font-medium">
           {product?.handle ? (
             <Link to={`/products/${product.handle}`} className="text-on-surface no-underline">
-              {product.title ?? merchandise?.title ?? "Product"}
+              {name}
             </Link>
           ) : (
-            (product?.title ?? merchandise?.title ?? "Product")
+            name
           )}
         </p>
         {optionText ? <p className="text-on-surface-secondary mt-1 text-xs">{optionText}</p> : null}
@@ -151,7 +156,7 @@ export function CartLineItem({
             </p>
           ))}
         <p className={`text-on-surface mt-2 text-sm ${pending ? "opacity-50" : ""}`}>
-          {formatPrice(line.cost.totalAmount)}
+          {formatPrice(line.cost.totalAmount, intlLocale)}
         </p>
         <form
           {...formProps({ beforeSubmit: moveFocusBeforeRemoval })}
@@ -164,14 +169,14 @@ export function CartLineItem({
               type="submit"
               {...register("decrease")}
               className="text-on-surface-secondary hover:text-on-surface inline-flex size-11 items-center justify-center disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-[color,transform] motion-safe:active:scale-[0.90]"
-              aria-label={`Decrease quantity for ${product?.title ?? merchandise?.title ?? "item"}`}
+              aria-label={t("cart.decrease", { name })}
             >
               <img src="/icons/icon-minus.svg" alt="" className="size-4" aria-hidden="true" />
             </button>
             <input
               {...register("quantity", { value: line.quantity, interactive: true })}
               className={`number-reset text-on-surface h-11 w-12 rounded-none border-0 bg-transparent p-0 text-center text-sm ${pending ? "opacity-50" : ""}`}
-              aria-label="Quantity"
+              aria-label={t("common.quantity")}
               aria-describedby={lineError?.userErrors.length ? errorId : undefined}
               aria-invalid={lineError?.userErrors.length ? true : undefined}
             />
@@ -179,7 +184,7 @@ export function CartLineItem({
               type="submit"
               {...register("increase")}
               className="text-on-surface-secondary hover:text-on-surface inline-flex size-11 items-center justify-center disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-[color,transform] motion-safe:active:scale-[0.90]"
-              aria-label={`Increase quantity for ${product?.title ?? merchandise?.title ?? "item"}`}
+              aria-label={t("cart.increase", { name })}
             >
               <img src="/icons/icon-plus.svg" alt="" className="size-4" aria-hidden="true" />
             </button>
@@ -188,7 +193,7 @@ export function CartLineItem({
             type="submit"
             {...register("remove")}
             className="text-on-surface-secondary hover:text-on-surface inline-flex size-11 items-center justify-center rounded motion-safe:transition-[color,transform] motion-safe:active:scale-[0.90]"
-            aria-label={`Remove ${product?.title ?? merchandise?.title ?? "item"}`}
+            aria-label={t("cart.remove", { name })}
           >
             <img src="/icons/icon-trash.svg" alt="" className="size-5" aria-hidden="true" />
           </button>
@@ -204,20 +209,19 @@ export function CartLineItem({
 }
 
 function CartLines() {
+  const { t } = useTranslator();
   const loading = useCart((state) => state.loading);
   const lines = useCart((state) => state.data.lines.nodes);
 
   if (loading) {
-    return <p className="text-on-surface-secondary type-body-sm">Loading cart…</p>;
+    return <p className="text-on-surface-secondary type-body-sm">{t("cart.loading")}</p>;
   }
 
   if (lines.length === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center text-center">
-        <p className="text-on-surface font-medium">Your cart is empty.</p>
-        <p className="text-on-surface-secondary mt-2 text-sm">
-          Looks like you haven&apos;t added anything to your cart yet.
-        </p>
+        <p className="text-on-surface font-medium">{t("cart.empty")}</p>
+        <p className="text-on-surface-secondary mt-2 text-sm">{t("cart.emptyHint")}</p>
       </div>
     );
   }
@@ -232,6 +236,7 @@ function CartLines() {
 }
 
 function CartFooter() {
+  const { t, intlLocale } = useTranslator();
   const cart = useCart((state) => state.data);
   const pending = useCart((state) => state.pending);
   const revalidating = useCart((state) => "revalidating" in state && state.revalidating === true);
@@ -245,18 +250,16 @@ function CartFooter() {
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between" aria-busy={isPending}>
           <span className="text-on-surface text-sm font-medium">
-            Estimated total
-            {isPending ? <span aria-hidden="true"> (updating)</span> : null}
+            {t("cart.estimatedTotal")}
+            {isPending ? <span aria-hidden="true">{t("cart.updatingMarker")}</span> : null}
           </span>
           <span
             className={`text-on-surface text-base font-medium ${isPending ? "text-on-surface-secondary" : ""}`}
           >
-            {formatPrice(cart.cost.totalAmount)}
+            {formatPrice(cart.cost.totalAmount, intlLocale)}
           </span>
         </div>
-        <p className="text-on-surface-secondary text-xs">
-          Taxes and shipping calculated at checkout
-        </p>
+        <p className="text-on-surface-secondary text-xs">{t("cart.taxesShipping")}</p>
         {cart.checkoutUrl ? (
           <>
             <ShopPayButton width="100%" borderRadius="8px" />
@@ -264,7 +267,7 @@ function CartFooter() {
               href={cart.checkoutUrl}
               className="rounded-button button-primary focus-visible:outline-accent inline-flex h-11 w-full items-center justify-center gap-2 px-4 text-sm font-medium no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
             >
-              Checkout
+              {t("cart.checkout")}
             </a>
           </>
         ) : null}
@@ -274,6 +277,7 @@ function CartFooter() {
 }
 
 export function CartDrawer() {
+  const { t } = useTranslator();
   const totalQuantity = useCart((state) => state.data.totalQuantity);
   const cart = useCart((state) => state.data);
   const statusMessage = useCartStatusMessage();
@@ -315,7 +319,7 @@ export function CartDrawer() {
                 tabIndex={-1}
                 className="text-on-surface text-lg font-medium"
               >
-                Cart
+                {t("cart.title")}
               </h2>
               <span className="cart-count-badge">{totalQuantity}</span>
             </div>
@@ -324,7 +328,7 @@ export function CartDrawer() {
               commandfor={CART_DRAWER_ID}
               command="close"
               className="button-icon focus-visible:outline-accent inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
-              aria-label="Close"
+              aria-label={t("common.close")}
               onClick={() => closeCartDrawer()}
             >
               <img src="/icons/icon-x.svg" alt="" className="size-5" aria-hidden="true" />

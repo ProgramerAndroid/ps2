@@ -14,6 +14,7 @@ import {
 } from "~/components/CollectionBrowse";
 import { ProductCard } from "~/components/ProductCard";
 import { loadCollectionPage } from "~/lib/collection";
+import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
 import { storefrontClientContext } from "~/lib/storefront";
 import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
 
@@ -21,11 +22,12 @@ import type { Route } from "./+types/collection";
 
 export function meta({ matches }: Route.MetaArgs) {
   const shopName = getShopNameFromRootMatch(matches[0]);
+  const { t } = translatorFromRootMatch(matches[0]);
   return [
-    { title: formatPageTitle("Collection", shopName) },
+    { title: formatPageTitle(t("page.collection"), shopName) },
     {
       name: "description",
-      content: `Shop the ${shopName} collection page.`,
+      content: t("collection.metaDescription", { shop: shopName }),
     },
   ];
 }
@@ -55,6 +57,7 @@ function CollectionViewedTracker({ collection }: { collection: CollectionData })
 }
 
 function BreadcrumbJsonLd({ collection, origin }: { collection: CollectionData; origin: string }) {
+  const { t } = useTranslator();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -62,7 +65,7 @@ function BreadcrumbJsonLd({ collection, origin }: { collection: CollectionData; 
       {
         "@type": "ListItem",
         position: 1,
-        name: "Home",
+        name: t("nav.home"),
         item: `${origin}/`,
       },
       {
@@ -78,15 +81,16 @@ function BreadcrumbJsonLd({ collection, origin }: { collection: CollectionData; 
 }
 
 function Breadcrumb({ collection }: { collection: CollectionData }) {
+  const { t } = useTranslator();
   return (
-    <nav aria-label="Breadcrumb" className="mb-6">
+    <nav aria-label={t("breadcrumb.label")} className="mb-6">
       <ol className="text-on-surface-secondary flex items-center gap-1.5 text-sm">
         <li>
           <Link
             to="/"
             className="hover:text-on-surface rounded-sm py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-safe:transition-colors"
           >
-            Home
+            {t("nav.home")}
           </Link>
         </li>
         <li aria-hidden="true" className="text-on-surface-secondary">
@@ -154,24 +158,24 @@ function ProductGrid({ products }: { products: readonly ProductNode[] }) {
 }
 
 function EmptyState({ collectionPath }: { collectionPath: string }) {
+  const { t } = useTranslator();
   return (
     <div className="border-border bg-surface-secondary rounded-card border p-8 text-center">
-      <h2 className="type-heading-md text-on-surface">No products found</h2>
-      <p className="text-on-surface-secondary mt-2 text-sm">
-        Try removing filters to see more products in this collection.
-      </p>
+      <h2 className="type-heading-md text-on-surface">{t("collection.noProducts")}</h2>
+      <p className="text-on-surface-secondary mt-2 text-sm">{t("collection.noProductsHint")}</p>
       <Link
         to={collectionPath}
         preventScrollReset
         className="rounded-button button-primary focus-visible:outline-accent mt-6 inline-flex h-11 items-center justify-center px-4 text-sm font-medium no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
       >
-        Clear all filters
+        {t("collection.clearFilters")}
       </Link>
     </div>
   );
 }
 
 function CollectionResults({ loaderData }: { loaderData: Route.ComponentProps["loaderData"] }) {
+  const { t, plural } = useTranslator();
   const location = useLocation();
   const navigation = useNavigation();
   const isUpdating =
@@ -184,7 +188,7 @@ function CollectionResults({ loaderData }: { loaderData: Route.ComponentProps["l
     loaderData.pageInfo,
     loaderData.dataSearch,
   );
-  const countText = `Showing ${nodes.length}`;
+  const countText = t("collection.showing", { count: nodes.length });
   const defaultSortValue = getSortByValue("COLLECTION_DEFAULT", false);
 
   return (
@@ -199,7 +203,7 @@ function CollectionResults({ loaderData }: { loaderData: Route.ComponentProps["l
         clearAllTo={collectionPath}
         currencyCode={loaderData.currencyCode}
       />
-      <h2 className="sr-only">Products</h2>
+      <h2 className="sr-only">{t("collection.products")}</h2>
       <div
         aria-busy={isUpdating}
         className={`motion-safe:transition-opacity motion-safe:duration-150 ${isUpdating ? "opacity-60" : "opacity-100"}`}
@@ -213,7 +217,7 @@ function CollectionResults({ loaderData }: { loaderData: Route.ComponentProps["l
       <LoadMore
         pageInfo={pageInfo}
         loadedCount={nodes.length}
-        countLabel={`Showing ${nodes.length} products`}
+        countLabel={plural("collection.showingProducts", nodes.length)}
         isLoading={isLoading}
         onLoad={loadMore}
       />
@@ -226,6 +230,7 @@ function CollectionResults({ loaderData }: { loaderData: Route.ComponentProps["l
 }
 
 export default function CollectionRoute({ loaderData }: Route.ComponentProps) {
+  const { t } = useTranslator();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   return (
@@ -252,9 +257,9 @@ export default function CollectionRoute({ loaderData }: Route.ComponentProps) {
           <Breadcrumb collection={loaderData.collection} />
           <CollectionHeader collection={loaderData.collection} />
           <div className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10">
-            <aside className="hidden lg:block" aria-label="Filters">
+            <aside className="hidden lg:block" aria-label={t("collection.filters")}>
               <div className="sticky top-8">
-                <h2 className="type-heading-sm text-on-surface mb-2">Filters</h2>
+                <h2 className="type-heading-sm text-on-surface mb-2">{t("collection.filters")}</h2>
                 <FacetForm
                   availableFilters={loaderData.availableFilters}
                   currencyCode={loaderData.currencyCode}

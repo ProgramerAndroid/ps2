@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 
+import { useTranslator } from "~/lib/i18n";
+
 interface Announcement {
   content: ReactElement;
 }
@@ -8,12 +10,13 @@ interface Announcement {
 const ANNOUNCEMENTS: Announcement[] = [];
 
 export function AnnouncementBar() {
+  const { t } = useTranslator();
   if (ANNOUNCEMENTS.length === 0) return null;
 
   return (
     <div
       role="region"
-      aria-label="Announcement"
+      aria-label={t("header.announcement")}
       className="bg-on-surface px-margin py-2.5 text-center"
     >
       <ul role="list">

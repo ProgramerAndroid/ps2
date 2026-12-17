@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 
+import { useTranslator } from "~/lib/i18n";
 import type { StorefrontShop } from "~/lib/storefront-shop";
 
 import { PaymentMethodIcon } from "./PaymentMethodIcon";
@@ -8,6 +9,7 @@ const linkClass =
   "min-h-touch-target text-on-surface-secondary hover:text-on-surface focus-visible:outline-accent inline-flex items-center font-normal no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-colors";
 
 export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
+  const { t } = useTranslator();
   return (
     <footer className="max-w-page px-margin mx-auto w-full">
       <div
@@ -31,17 +33,17 @@ export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
             className="type-body-sm text-on-surface mb-4 font-medium"
             id="footer-customer-care-heading"
           >
-            Customer care
+            {t("footer.customerCare")}
           </h2>
           <ul role="list" className="flex flex-col gap-2">
             <li>
               <Link to="/search" className={linkClass}>
-                Search
+                {t("common.search")}
               </Link>
             </li>
             <li>
               <Link to="/account" className={linkClass}>
-                Account
+                {t("nav.account")}
               </Link>
             </li>
           </ul>
@@ -52,7 +54,7 @@ export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
               id="footer-payment-methods-heading"
               className="type-body-sm text-on-surface mb-4 font-medium"
             >
-              Payment methods
+              {t("footer.paymentMethods")}
             </h2>
             <ul
               role="list"

@@ -1,23 +1,28 @@
+import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
 import { SHOP_DISPLAY_NAME, SHOP_LOGO, formatPageTitle } from "~/lib/storefront-shop";
 
-export function meta() {
+import type { Route } from "./+types/about";
+
+export function meta({ matches }: Route.MetaArgs) {
+  const { t } = translatorFromRootMatch(matches[0]);
   return [
-    { title: formatPageTitle("About", SHOP_DISPLAY_NAME) },
+    { title: formatPageTitle(t("nav.about"), SHOP_DISPLAY_NAME) },
     {
       name: "description",
-      content: `About ${SHOP_DISPLAY_NAME}.`,
+      content: `${t("nav.about")}: ${SHOP_DISPLAY_NAME}.`,
     },
   ];
 }
 
 export default function About() {
+  const { t } = useTranslator();
   return (
     <div className="max-w-page px-margin mx-auto w-full py-12">
       <div
         role="status"
         className="bg-interactive text-interactive-text type-body-sm mb-10 px-4 py-3 text-center font-medium"
       >
-        Paris Iskra is under construction
+        {t("about.underConstruction")}
       </div>
 
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-10">

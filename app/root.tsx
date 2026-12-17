@@ -23,6 +23,7 @@ import { cartHandlers } from "~/lib/cart-handlers";
 import { useNonce } from "~/lib/csp";
 import { createRequestCustomerAccount, customerAccountContext } from "~/lib/customer-account";
 import { envContext } from "~/lib/env";
+import { resolveLocale, useTranslator } from "~/lib/i18n";
 import { predictiveSearchHandlers } from "~/lib/predictive-search-handlers";
 import { loadRootLayout } from "~/lib/root-layout";
 import { routeTemplates } from "~/lib/route-templates";
@@ -70,6 +71,8 @@ export const middleware: Route.MiddlewareFunction[] = [
     context.set(customerAccountContext, customerAccount?.customerAccount ?? null);
 
     const response = await next();
+    // The page language follows the browser's Accept-Language, so caches must key on it.
+    response.headers.append("Vary", "Accept-Language");
     const sessionHeaders = new Headers((await sessionManager.commit?.()) ?? undefined);
     for (const [name, value] of sessionHeaders) response.headers.append(name, value);
     if (response.status === 404) {
@@ -101,17 +104,19 @@ export async function loader({ context, request }: Route.LoaderArgs) {
     shopIdentity: resolveShopIdentity(env, layout.shopId),
     currency: layout.currency,
     locale: storefrontClient.locale,
+    uiLocale: resolveLocale(request.headers.get("accept-language")),
   };
 }
 
 export function Layout({ children }: { children: ReactNode }) {
   const nonce = useNonce();
   const navigate = useNavigate();
+  const { t, locale } = useTranslator();
   // Absent when the root loader failed (error page only).
   const rootData = useRouteLoaderData<typeof loader>("root");
 
   return (
-    <html lang="en">
+    <html lang={locale}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -135,7 +140,7 @@ export function Layout({ children }: { children: ReactNode }) {
           href="#main-content"
           className="focus-visible:bg-interactive focus-visible:text-interactive-text sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:start-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded focus-visible:px-4 focus-visible:py-2"
         >
-          Skip to content
+          {t("common.skipToContent")}
         </a>
         {children}
         <ScrollRestoration nonce={nonce} />
@@ -161,14 +166,15 @@ export default function App({ loaderData }: Route.ComponentProps) {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  const { t } = useTranslator();
+  let message = t("error.oops");
+  let details = t("error.unexpected");
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    message = error.status === 404 ? "404" : t("error.title");
     details =
-      error.status === 404 ? "The requested page could not be found." : error.statusText || details;
+      error.status === 404 ? t("error.notFound") : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
     stack = error.stack;

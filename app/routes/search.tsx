@@ -17,19 +17,24 @@ import {
   useLoadMore,
 } from "~/components/CollectionBrowse";
 import { ProductCard } from "~/components/ProductCard";
+import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
 import { loadSearchPage, type SearchPageData } from "~/lib/search";
 import { storefrontClientContext } from "~/lib/storefront";
-import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
+import {
+  formatPageTitle,
+  getShopNameFromRootMatch,
+} from "~/lib/storefront-shop";
 
 import type { Route } from "./+types/search";
 
 export function meta({ matches }: Route.MetaArgs) {
   const shopName = getShopNameFromRootMatch(matches[0]);
+  const { t } = translatorFromRootMatch(matches[0]);
   return [
-    { title: formatPageTitle("Search", shopName) },
+    { title: formatPageTitle(t("common.search"), shopName) },
     {
       name: "description",
-      content: `Search products at ${shopName}.`,
+      content: t("search.metaDescription", { shop: shopName }),
     },
   ];
 }
@@ -62,6 +67,7 @@ function SearchViewedTracker({
 }
 
 function BreadcrumbJsonLd({ origin }: { origin: string }) {
+  const { t } = useTranslator();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -69,13 +75,13 @@ function BreadcrumbJsonLd({ origin }: { origin: string }) {
       {
         "@type": "ListItem",
         position: 1,
-        name: "Home",
+        name: t("nav.home"),
         item: `${origin}/`,
       },
       {
         "@type": "ListItem",
         position: 2,
-        name: "Search",
+        name: t("common.search"),
         item: `${origin}/search`,
       },
     ],
@@ -85,15 +91,16 @@ function BreadcrumbJsonLd({ origin }: { origin: string }) {
 }
 
 function Breadcrumb() {
+  const { t } = useTranslator();
   return (
-    <nav aria-label="Breadcrumb" className="mb-6">
+    <nav aria-label={t("breadcrumb.label")} className="mb-6">
       <ol className="text-on-surface-secondary flex items-center gap-1.5 text-sm">
         <li>
           <Link
             to="/"
             className="hover:text-on-surface rounded-sm py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-safe:transition-colors"
           >
-            Home
+            {t("nav.home")}
           </Link>
         </li>
         <li aria-hidden="true" className="text-on-surface-secondary">
@@ -101,7 +108,7 @@ function Breadcrumb() {
         </li>
         <li>
           <span aria-current="page" className="text-on-surface font-medium">
-            Search
+            {t("common.search")}
           </span>
         </li>
       </ol>
@@ -112,18 +119,19 @@ function Breadcrumb() {
 const registerSearchForm = createPredictiveSearchFormRegister();
 
 function SearchHeader({ term }: { term: string }) {
+  const { t } = useTranslator();
   return (
     <div className="mb-8">
-      <h1 className="type-display text-on-surface mb-6">Search</h1>
+      <h1 className="type-display text-on-surface mb-6">{t("common.search")}</h1>
       <form
         action="/search"
         method="get"
         role="search"
-        aria-label="Search"
+        aria-label={t("common.search")}
         className="mb-8 max-w-lg"
       >
         <label htmlFor="search-q" className="text-on-surface mb-1.5 block text-sm font-medium">
-          Search
+          {t("common.search")}
         </label>
         <div className="relative">
           <span
@@ -137,13 +145,13 @@ function SearchHeader({ term }: { term: string }) {
             {...registerSearchForm("query")}
             id="search-q"
             defaultValue={term}
-            placeholder="Search"
+            placeholder={t("common.search")}
             className="peer h-11 w-full ps-10 pe-14"
           />
           {term ? (
             <Link
               to="/search"
-              aria-label="Clear search"
+              aria-label={t("search.clear")}
               className="text-on-surface-secondary hover:text-on-surface focus-visible:outline-accent min-h-touch-target min-w-touch-target absolute end-1 top-1/2 inline-flex -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-colors"
             >
               <img src="/icons/icon-x.svg" alt="" className="size-4" aria-hidden="true" />
@@ -179,17 +187,17 @@ function ProductGrid({ products }: { products: readonly ProductNode[] }) {
 }
 
 function NoResults({ term }: { term: string }) {
+  const { t } = useTranslator();
   return (
     <div aria-live="polite">
-      <p className="type-body text-on-surface-secondary">No results for “{term}”</p>
-      <p className="text-on-surface-secondary mt-2 text-sm">
-        Check your spelling or try a more general term.
-      </p>
+      <p className="type-body text-on-surface-secondary">{t("search.noResults", { term })}</p>
+      <p className="text-on-surface-secondary mt-2 text-sm">{t("search.checkSpelling")}</p>
     </div>
   );
 }
 
 function SearchResults({ loaderData }: { loaderData: PerformedSearchData }) {
+  const { t, plural } = useTranslator();
   const location = useLocation();
   const navigation = useNavigation();
   const isUpdating =
@@ -202,7 +210,7 @@ function SearchResults({ loaderData }: { loaderData: PerformedSearchData }) {
     loaderData.dataSearch,
   );
   const defaultSortValue = getSortByValue("RELEVANCE", false);
-  const countText = `${nodes.length} results found for “${loaderData.searchTerm}”`;
+  const countText = plural("search.resultsFound", nodes.length, { term: loaderData.searchTerm });
   const searchPath = `/search?q=${encodeURIComponent(loaderData.searchTerm)}`;
   const hiddenQuery = searchTermHiddenInput(loaderData.searchTerm);
 
@@ -211,9 +219,9 @@ function SearchResults({ loaderData }: { loaderData: PerformedSearchData }) {
   return (
     <>
       <div className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10">
-        <aside className="hidden lg:block" aria-label="Filters">
+        <aside className="hidden lg:block" aria-label={t("collection.filters")}>
           <div className="sticky top-8">
-            <h2 className="type-heading-sm text-on-surface mb-2">Filters</h2>
+            <h2 className="type-heading-sm text-on-surface mb-2">{t("collection.filters")}</h2>
             <FacetForm
               availableFilters={loaderData.availableFilters}
               currencyCode={loaderData.currencyCode}
@@ -233,7 +241,7 @@ function SearchResults({ loaderData }: { loaderData: PerformedSearchData }) {
             clearAllTo={searchPath}
             currencyCode={loaderData.currencyCode}
           />
-          <h2 className="sr-only">Search results</h2>
+          <h2 className="sr-only">{t("search.results")}</h2>
           <div
             aria-busy={isUpdating}
             className={`motion-safe:transition-opacity motion-safe:duration-150 ${isUpdating ? "opacity-60" : "opacity-100"}`}
@@ -243,7 +251,10 @@ function SearchResults({ loaderData }: { loaderData: PerformedSearchData }) {
           <LoadMore
             pageInfo={pageInfo}
             loadedCount={nodes.length}
-            countLabel={`Showing ${nodes.length} of ${loaderData.totalCount} results`}
+            countLabel={t("search.showingOf", {
+              count: nodes.length,
+              total: loaderData.totalCount,
+            })}
             isLoading={isLoading}
             onLoad={loadMore}
           />

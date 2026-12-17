@@ -13,28 +13,29 @@ import { useCollection, useCollectionForm } from "@shopify/hydrogen/react";
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useFetcher, useLocation } from "react-router";
 
+import { useTranslator, type MessageKey, type Translator } from "~/lib/i18n";
 import { DEFAULT_MONEY_LOCALE, formatPrice } from "~/lib/money";
 
 export type SortOption = {
-  label: string;
+  labelKey: MessageKey;
   value: string;
 };
 
 export const COLLECTION_SORT_OPTIONS: SortOption[] = [
-  { label: "Featured", value: getSortByValue("COLLECTION_DEFAULT", false) },
-  { label: "Best selling", value: getSortByValue("BEST_SELLING", false) },
-  { label: "Alphabetically, A–Z", value: getSortByValue("TITLE", false) },
-  { label: "Alphabetically, Z–A", value: getSortByValue("TITLE", true) },
-  { label: "Price, low to high", value: getSortByValue("PRICE", false) },
-  { label: "Price, high to low", value: getSortByValue("PRICE", true) },
-  { label: "Date, old to new", value: getSortByValue("CREATED", false) },
-  { label: "Date, new to old", value: getSortByValue("CREATED", true) },
+  { labelKey: "sort.featured", value: getSortByValue("COLLECTION_DEFAULT", false) },
+  { labelKey: "sort.bestSelling", value: getSortByValue("BEST_SELLING", false) },
+  { labelKey: "sort.alphaAsc", value: getSortByValue("TITLE", false) },
+  { labelKey: "sort.alphaDesc", value: getSortByValue("TITLE", true) },
+  { labelKey: "sort.priceAsc", value: getSortByValue("PRICE", false) },
+  { labelKey: "sort.priceDesc", value: getSortByValue("PRICE", true) },
+  { labelKey: "sort.dateAsc", value: getSortByValue("CREATED", false) },
+  { labelKey: "sort.dateDesc", value: getSortByValue("CREATED", true) },
 ];
 
 export const SEARCH_SORT_OPTIONS: SortOption[] = [
-  { label: "Relevance", value: getSortByValue("RELEVANCE", false) },
-  { label: "Price, low to high", value: getSortByValue("PRICE", false) },
-  { label: "Price, high to low", value: getSortByValue("PRICE", true) },
+  { labelKey: "sort.relevance", value: getSortByValue("RELEVANCE", false) },
+  { labelKey: "sort.priceAsc", value: getSortByValue("PRICE", false) },
+  { labelKey: "sort.priceDesc", value: getSortByValue("PRICE", true) },
 ];
 
 export type BrowseFilterValue = {
@@ -149,8 +150,10 @@ function money(amount: number, currencyCode: string): MoneyV2 {
   return { amount: String(amount), currencyCode };
 }
 
-function describeFilter(filter: ProductFilter, currencyCode: string): string {
-  if (filter.available != null) return filter.available ? "In stock" : "Out of stock";
+function describeFilter(filter: ProductFilter, currencyCode: string, translator: Translator): string {
+  const { t, intlLocale } = translator;
+  if (filter.available != null)
+    return filter.available ? t("facet.inStock") : t("facet.outOfStock");
   if (filter.productType) return filter.productType;
   if (filter.productVendor) return filter.productVendor;
   if (filter.tag) return filter.tag;
@@ -163,12 +166,14 @@ function describeFilter(filter: ProductFilter, currencyCode: string): string {
     const min = filter.price.min;
     const max = filter.price.max;
     if (min != null && max != null) {
-      return `${formatPrice(money(min, currencyCode))} – ${formatPrice(money(max, currencyCode))}`;
+      return `${formatPrice(money(min, currencyCode), intlLocale)} – ${formatPrice(money(max, currencyCode), intlLocale)}`;
     }
-    if (min != null) return `From ${formatPrice(money(min, currencyCode))}`;
-    if (max != null) return `Up to ${formatPrice(money(max, currencyCode))}`;
+    if (min != null)
+      return t("facet.from", { price: formatPrice(money(min, currencyCode), intlLocale) });
+    if (max != null)
+      return t("facet.upTo", { price: formatPrice(money(max, currencyCode), intlLocale) });
   }
-  return "Filter";
+  return t("facet.filter");
 }
 
 function activeValueCount(filter: BrowseFilter, state: CollectionState): number {
@@ -225,6 +230,7 @@ function FacetGroup({
   state: CollectionState;
   currencyCode: string;
 }) {
+  const { t } = useTranslator();
   const selectedCount = activeValueCount(filter, state);
   const labelId = useId();
 
@@ -245,7 +251,9 @@ function FacetGroup({
           ) : null}
         </span>
         <span className="sr-only">
-          {selectedCount > 0 ? `${filter.label}, ${selectedCount} selected` : filter.label}
+          {selectedCount > 0
+            ? t("facet.selected", { label: filter.label, count: selectedCount })
+            : filter.label}
         </span>
         <span
           className="inline-flex size-4 shrink-0 items-center justify-center group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
@@ -270,6 +278,7 @@ function ListFacet({
   state: CollectionState;
   labelId: string;
 }) {
+  const { plural } = useTranslator();
   const id = useId();
   const values = filter.values.flatMap((value) => {
     if (!value.input) return [];
@@ -310,7 +319,7 @@ function ListFacet({
             ({value.count})
           </span>
           <span id={`${valueId}-count`} className="sr-only" aria-hidden="true">
-            {`${value.count} ${value.count === 1 ? "product" : "products"}`}
+            {plural("collection.productCount", value.count)}
           </span>
         </label>
       </li>
@@ -333,6 +342,7 @@ function PriceRangeFacet({
   state: CollectionState;
   currencyCode: string;
 }) {
+  const { t } = useTranslator();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const minInput = useRef<HTMLInputElement>(null);
   const maxInput = useRef<HTMLInputElement>(null);
@@ -401,17 +411,17 @@ function PriceRangeFacet({
             type="number"
             ref={minInput}
             id={minId}
-            aria-label={`Minimum price in ${currencyCode}`}
+            aria-label={t("facet.minPrice", { currency: currencyCode })}
             name={PRICE_MIN_PARAM}
             min="0"
             step="any"
-            placeholder="Min"
+            placeholder={t("facet.min")}
             defaultValue={min}
             className="bg-surface text-on-surface w-full min-w-0 flex-1 rounded-none border-0 p-0 text-sm focus-visible:outline-none"
             onChange={submitAfterTyping}
           />
         </label>
-        <span className="text-on-surface-secondary text-center text-sm">to</span>
+        <span className="text-on-surface-secondary text-center text-sm">{t("facet.to")}</span>
         <label
           htmlFor={maxId}
           className="border-border rounded-input bg-surface has-[input:focus-visible]:outline-interactive flex min-w-0 items-center gap-1 border px-2 py-2 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2"
@@ -423,11 +433,11 @@ function PriceRangeFacet({
             type="number"
             ref={maxInput}
             id={maxId}
-            aria-label={`Maximum price in ${currencyCode}`}
+            aria-label={t("facet.maxPrice", { currency: currencyCode })}
             name={PRICE_MAX_PARAM}
             min="0"
             step="any"
-            placeholder="Max"
+            placeholder={t("facet.max")}
             defaultValue={max}
             className="bg-surface text-on-surface w-full min-w-0 flex-1 rounded-none border-0 p-0 text-sm focus-visible:outline-none"
             onChange={submitAfterTyping}
@@ -447,6 +457,7 @@ function ColorSwatchFacet({
   state: CollectionState;
   labelId: string;
 }) {
+  const { plural } = useTranslator();
   const id = useId();
   const values = filter.values.flatMap((value) => {
     if (!value.input) return [];
@@ -483,7 +494,7 @@ function ColorSwatchFacet({
             <CheckIcon />
           </span>
           <span id={countId} className="sr-only" aria-hidden="true">
-            {`${value.count} ${value.count === 1 ? "product" : "products"}`}
+            {plural("collection.productCount", value.count)}
           </span>
         </label>
       </li>
@@ -530,6 +541,7 @@ export function Toolbar({
   extraHiddenInputs?: ReactNode;
   filterDrawerId?: string;
 }) {
+  const { t } = useTranslator();
   const state: CollectionState = useCollection();
   const { formProps } = useCollectionForm();
   const resolvedSortValue = currentSortValue(state) ?? defaultSortValue;
@@ -553,7 +565,7 @@ export function Toolbar({
           >
             <img src="/icons/icon-filter.svg" alt="" className="size-5" />
           </span>
-          Filters
+          {t("collection.filters")}
         </button>
         <span className="text-on-surface-secondary min-w-0 text-sm break-words" aria-live="polite">
           {countText}
@@ -566,7 +578,7 @@ export function Toolbar({
           htmlFor="sort-by"
           className="text-on-surface-secondary shrink-0 text-sm whitespace-nowrap"
         >
-          Sort by
+          {t("sort.label")}
         </label>
         <select
           id="sort-by"
@@ -577,7 +589,7 @@ export function Toolbar({
         >
           {sortOptions.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.labelKey)}
             </option>
           ))}
         </select>
@@ -586,7 +598,7 @@ export function Toolbar({
             type="submit"
             className="button-outline rounded-button focus-visible:outline-accent min-h-touch-target inline-flex shrink-0 cursor-pointer items-center justify-center px-3 py-1.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            Sort
+            {t("sort.button")}
           </button>
         </noscript>
       </form>
@@ -603,6 +615,7 @@ export function FacetForm({
   currencyCode: string;
   extraHiddenInputs?: ReactNode;
 }) {
+  const { t } = useTranslator();
   const state: CollectionState = useCollection();
   const { formProps } = useCollectionForm();
   const sort = currentSortValue(state);
@@ -621,7 +634,7 @@ export function FacetForm({
           type="submit"
           className="rounded-button button-primary focus-visible:outline-accent mt-4 inline-flex h-11 items-center justify-center px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          Apply filters
+          {t("facet.apply")}
         </button>
       </noscript>
     </form>
@@ -639,6 +652,7 @@ export function FilterDrawer({
   extraHiddenInputs?: ReactNode;
   id?: string;
 }) {
+  const { t } = useTranslator();
   return (
     <dialog
       id={id}
@@ -649,14 +663,14 @@ export function FilterDrawer({
       <div className="flex h-full flex-col">
         <div className="flex shrink-0 items-center py-2 ps-4">
           <h2 id="filter-drawer-title" className="text-on-surface flex-1 text-lg font-medium">
-            Filters
+            {t("collection.filters")}
           </h2>
           <button
             type="button"
             commandfor={id}
             command="close"
             className="button-icon focus-visible:outline-accent inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
-            aria-label="Close"
+            aria-label={t("common.close")}
             onClick={() => closeDialog(id)}
           >
             <img src="/icons/icon-x.svg" alt="" className="size-5" aria-hidden="true" />
@@ -683,6 +697,8 @@ export function ActiveFilterChips({
   clearAllTo: string;
   currencyCode: string;
 }) {
+  const translator = useTranslator();
+  const { t } = translator;
   const state: CollectionState = useCollection();
   if (state.filters.length === 0) return null;
 
@@ -692,10 +708,10 @@ export function ActiveFilterChips({
     <div
       className="mb-6 flex flex-wrap items-center gap-2"
       role="region"
-      aria-label="Active filters"
+      aria-label={t("filters.active")}
     >
       {state.filters.map((filter, index) => {
-        const label = describeFilter(filter, currencyCode);
+        const label = describeFilter(filter, currencyCode, translator);
         const removal = getFilterRemovalUrl(currentParams, filter);
         const to = buildPathWithRemoval(basePath, removal);
 
@@ -705,7 +721,7 @@ export function ActiveFilterChips({
             to={to}
             preventScrollReset
             className="chip-filled hover:bg-border min-h-touch-target inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
-            aria-label={`Remove ${label} filter`}
+            aria-label={t("filters.remove", { label })}
           >
             {label}
             <span
@@ -718,7 +734,7 @@ export function ActiveFilterChips({
         );
       })}
       <Link to={clearAllTo} preventScrollReset className="text-accent text-sm hover:underline">
-        Clear all
+        {t("filters.clearAll")}
       </Link>
     </div>
   );
@@ -777,6 +793,7 @@ export function LoadMore({
   isLoading: boolean;
   onLoad: (href: string, nextDataSearch: string) => void;
 }) {
+  const { t, plural } = useTranslator();
   const location = useLocation();
 
   if (!pageInfo.hasNextPage || !pageInfo.endCursor) return null;
@@ -789,7 +806,7 @@ export function LoadMore({
   return (
     <div className="mt-12 flex flex-col items-center gap-3">
       <p className="text-on-surface-secondary text-sm">
-        {countLabel ?? `Showing ${loadedCount} products`}
+        {countLabel ?? plural("collection.showingProducts", loadedCount)}
       </p>
       <Link
         to={href}
@@ -801,7 +818,7 @@ export function LoadMore({
           if (!isLoading) onLoad(href, nextSearch);
         }}
       >
-        {isLoading ? "Loading…" : "Load more"}
+        {isLoading ? t("filters.loading") : t("filters.loadMore")}
       </Link>
     </div>
   );

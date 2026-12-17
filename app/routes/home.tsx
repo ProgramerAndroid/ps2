@@ -8,6 +8,7 @@ import {
 } from "~/components/CollectionCard";
 import { HomeHero } from "~/components/HomeHero";
 import { ProductCard, PRODUCT_CARD_FRAGMENT, type ProductCardData } from "~/components/ProductCard";
+import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
 import { selectHomeHero } from "~/lib/home-hero";
 import { storefrontClientContext } from "~/lib/storefront";
 import {
@@ -58,11 +59,12 @@ const HOME_QUERY = gql(
 
 export function meta({ matches }: Route.MetaArgs) {
   const shopName = getShopNameFromRootMatch(matches[0]);
+  const { t } = translatorFromRootMatch(matches[0]);
   return [
-    { title: formatPageTitle("Home", shopName) },
+    { title: formatPageTitle(t("page.home"), shopName) },
     {
       name: "description",
-      content: `Shop new arrivals and featured categories at ${shopName}.`,
+      content: t("home.metaDescription", { shop: shopName }),
     },
   ];
 }
@@ -87,17 +89,18 @@ export async function loader({ context }: Route.LoaderArgs) {
 }
 
 function NewArrivals({ products }: { products: readonly ProductCardData[] }) {
+  const { t } = useTranslator();
   return (
     <section className="bg-surface w-full pt-20 pb-12" aria-labelledby="new-arrivals-heading">
       <div className="max-w-page px-margin mx-auto mb-4 flex items-center justify-between gap-4">
         <h2 id="new-arrivals-heading" className="type-heading-xl">
-          New arrivals
+          {t("home.newArrivals")}
         </h2>
         <Link
           to="/collections"
           className="min-h-touch-target text-on-surface focus-visible:outline-accent inline-flex items-center gap-1 rounded-sm text-sm font-normal no-underline hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
         >
-          <span>Collections</span>
+          <span>{t("nav.collections")}</span>
           <span
             className="inline-flex size-4 shrink-0 items-center justify-center"
             aria-hidden="true"
@@ -137,10 +140,11 @@ function NewArrivals({ products }: { products: readonly ProductCardData[] }) {
 }
 
 function ShopByCategory({ collections }: { collections: readonly CollectionCardData[] }) {
+  const { t } = useTranslator();
   return (
     <section className="w-full py-12" aria-labelledby="category-heading">
       <h2 id="category-heading" className="type-heading-xl max-w-page px-margin mx-auto mb-4">
-        Shop by category
+        {t("home.shopByCategory")}
       </h2>
       {collections.length > 0 ? (
         <ul role="list" className="max-w-page px-margin mx-auto grid grid-cols-1 md:grid-cols-3">

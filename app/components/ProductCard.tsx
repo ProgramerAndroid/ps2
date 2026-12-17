@@ -1,6 +1,7 @@
 import { gql, type StorefrontApi } from "@shopify/hydrogen";
 import { Link } from "react-router";
 
+import { useTranslator } from "~/lib/i18n";
 import { compareMoney, formatPrice } from "~/lib/money";
 
 export const PRODUCT_CARD_FRAGMENT = gql(`
@@ -50,12 +51,17 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product, priority = false }: ProductCardProps) {
+  const { t, intlLocale } = useTranslator();
   const primaryImage = product.featuredImage ?? product.images.nodes[0] ?? null;
   const hoverImage = product.images.nodes[1] ?? null;
   const price = product.priceRange.minVariantPrice;
   const compareAt = product.compareAtPriceRange.minVariantPrice;
   const onSale = compareMoney(compareAt, price) > 0;
-  const badge = !product.availableForSale ? "Sold out" : onSale ? "Sale" : null;
+  const badge = !product.availableForSale
+    ? t("product.soldOut")
+    : onSale
+      ? t("product.sale")
+      : null;
   const badgeClass = !product.availableForSale ? "badge-soldout" : "badge-sale";
 
   return (
@@ -104,18 +110,18 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           {onSale ? (
             <>
               <span className="text-sale font-medium">
-                <span className="sr-only">Sale price: </span>
-                {formatPrice(price)}
+                <span className="sr-only">{t("product.salePriceLabel")}</span>
+                {formatPrice(price, intlLocale)}
               </span>
               <s className="text-compare text-sm">
-                <span className="sr-only">Regular price: </span>
-                {formatPrice(compareAt)}
+                <span className="sr-only">{t("product.regularPriceLabel")}</span>
+                {formatPrice(compareAt, intlLocale)}
               </s>
             </>
           ) : (
             <span className="text-on-surface font-medium">
-              <span className="sr-only">Price: </span>
-              {formatPrice(price)}
+              <span className="sr-only">{t("product.priceLabel")}</span>
+              {formatPrice(price, intlLocale)}
             </span>
           )}
         </div>
