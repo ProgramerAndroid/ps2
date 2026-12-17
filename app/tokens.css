@@ -90,6 +90,8 @@
   /* Typography: locked to system-ui for examples. */
   --font-body: system-ui, -apple-system, sans-serif;
   --font-heading: system-ui, -apple-system, sans-serif;
+  /* Decorative script for the shop name in the header (see Header.tsx). */
+  --font-brand: "Great Vibes", cursive;
 
   /* Easing */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);

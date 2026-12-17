@@ -36,6 +36,12 @@ import type { Route } from "./+types/root";
 import appStylesHref from "./app.css?url";
 
 export const links: Route.LinksFunction = () => [
+  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+  {
+    rel: "stylesheet",
+    href: "https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap",
+  },
   { rel: "stylesheet", href: appStylesHref },
   { rel: "icon", href: "/brand/favicon.png", type: "image/png" },
 ];

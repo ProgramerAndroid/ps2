@@ -21,9 +21,17 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
   return (
     <header className="border-border bg-header sticky top-0 z-40 border-b">
       <div
-        className="text-header-text max-w-page px-margin mx-auto flex h-16 w-full items-center justify-between [&_img[src^='/icons/']]:invert"
+        className="text-header-text max-w-page px-margin relative mx-auto flex h-16 w-full items-center justify-between [&_img[src^='/icons/']]:invert"
         data-header-nav-group
       >
+        {/* Decorative: the logo link carries the accessible name. Shown only where the
+            centred name cannot overlap the desktop nav. */}
+        <span
+          aria-hidden="true"
+          className="font-brand pointer-events-none absolute start-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 text-4xl leading-none whitespace-nowrap lg:block"
+        >
+          {shopInfo.name}
+        </span>
         <div className="flex min-w-0 flex-1 items-center gap-2 pe-3 md:max-w-48 md:flex-none md:pe-0">
           <div className="-ms-2 hidden shrink-0 max-md:block" data-hamburger-wrapper>
             <MobileNavTrigger />
