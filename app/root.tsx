@@ -36,7 +36,7 @@ import appStylesHref from "./app.css?url";
 
 export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: appStylesHref },
-  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+  { rel: "icon", href: "/brand/favicon.png", type: "image/png" },
 ];
 
 export const middleware: Route.MiddlewareFunction[] = [

@@ -14,6 +14,16 @@ export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
         className={`border-border grid grid-cols-1 gap-8 border-t py-12 text-sm md:grid-cols-2 ${shopInfo.paymentMethods.length > 0 ? "lg:grid-cols-3" : ""}`}
       >
         <div className="min-w-0 wrap-anywhere">
+          {shopInfo.logo ? (
+            <img
+              src={shopInfo.logo.url}
+              alt={shopInfo.logo.altText ?? shopInfo.name}
+              width={shopInfo.logo.width ?? undefined}
+              height={shopInfo.logo.height ?? undefined}
+              className="mb-4 h-16 w-auto object-contain"
+              loading="lazy"
+            />
+          ) : null}
           <h2 className="type-body-sm text-on-surface mb-4 font-medium">{shopInfo.name}</h2>
         </div>
         <nav aria-labelledby="footer-customer-care-heading">

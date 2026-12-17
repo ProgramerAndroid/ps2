@@ -85,6 +85,13 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             <img src="/icons/icon-search.svg" alt="" className="size-5" aria-hidden="true" />
           </Link>
           <Link
+            to="/about"
+            className="text-on-surface focus-visible:outline-accent inline-flex h-11 w-11 items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
+            aria-label="About"
+          >
+            <img src="/icons/icon-about.svg" alt="" className="size-5" aria-hidden="true" />
+          </Link>
+          <Link
             to="/account"
             className="text-on-surface focus-visible:outline-accent inline-flex h-11 w-11 items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
             aria-label="Account"
