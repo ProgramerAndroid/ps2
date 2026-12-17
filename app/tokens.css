@@ -25,6 +25,10 @@
      this one knob. */
   --color-primary: #3f263c;
 
+  /* Header bar: the navigation strip's background and the text/icons on it. */
+  --color-header: #533b57;
+  --color-header-text: #ffffff;
+
   /* Interactive — derived from --color-primary.
      -hover and -active are the brand darkened one and two steps in oklab; this
      is the ONLY place the pressed/hover brand shades are defined. */

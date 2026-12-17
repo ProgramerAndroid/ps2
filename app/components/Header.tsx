@@ -19,9 +19,9 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
   const logo = shopInfo.logo;
 
   return (
-    <header className="border-border bg-surface sticky top-0 z-40 border-b">
+    <header className="border-border bg-header sticky top-0 z-40 border-b">
       <div
-        className="max-w-page px-margin mx-auto flex h-16 w-full items-center justify-between"
+        className="text-header-text max-w-page px-margin mx-auto flex h-16 w-full items-center justify-between [&_img[src^='/icons/']]:invert"
         data-header-nav-group
       >
         <div className="flex min-w-0 flex-1 items-center gap-2 pe-3 md:max-w-48 md:flex-none md:pe-0">
@@ -32,7 +32,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             to="/"
             aria-label={shopInfo.name}
             title={shopInfo.name}
-            className="text-on-surface focus-visible:outline-accent inline-flex max-w-48 min-w-0 items-center rounded-sm text-lg font-medium no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-header-text focus-visible:outline-accent inline-flex max-w-48 min-w-0 items-center rounded-sm text-lg font-medium no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {logo && failedLogoUrl !== logo.url ? (
               <img
@@ -60,7 +60,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
         >
           <Link
             to="/collections"
-            className="text-on-surface focus-visible:outline-accent shrink-0 rounded-sm text-sm font-normal whitespace-nowrap no-underline hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
+            className="text-header-text focus-visible:outline-accent shrink-0 rounded-sm text-sm font-normal whitespace-nowrap no-underline hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
           >
             {t("nav.collections")}
           </Link>
@@ -80,21 +80,21 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           </Link>
           <Link
             to="/about"
-            className="text-on-surface focus-visible:outline-accent inline-flex h-11 w-11 items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
+            className="text-header-text focus-visible:outline-accent inline-flex h-11 w-11 items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
             aria-label={t("nav.about")}
           >
             <img src="/icons/icon-about.svg" alt="" className="size-5" aria-hidden="true" />
           </Link>
           <Link
             to="/account"
-            className="text-on-surface focus-visible:outline-accent inline-flex h-11 w-11 items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
+            className="text-header-text focus-visible:outline-accent inline-flex h-11 w-11 items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
             aria-label={t("nav.account")}
           >
             <img src="/icons/icon-user.svg" alt="" className="size-5" aria-hidden="true" />
           </Link>
           <Link
             to="/cart"
-            className="text-on-surface focus-visible:outline-accent relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition motion-safe:active:scale-[0.97]"
+            className="text-header-text focus-visible:outline-accent relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition motion-safe:active:scale-[0.97]"
             aria-label={plural("header.cartLabel", totalQuantity)}
             aria-controls={CART_DRAWER_ID}
             aria-haspopup="dialog"
@@ -107,7 +107,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             >
               <img src="/icons/icon-cart.svg" alt="" className="size-5" />
               {totalQuantity > 0 ? (
-                <span className="bg-interactive text-interactive-text absolute end-0 top-0 flex h-5 min-w-5 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-1 text-xs font-medium">
+                <span className="bg-header-text text-header absolute end-0 top-0 flex h-5 min-w-5 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-1 text-xs font-medium">
                   {displayCount(totalQuantity)}
                 </span>
               ) : null}
