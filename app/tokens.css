@@ -23,7 +23,7 @@
      shades, and relative-color oklch() for the softer accent tint. Nothing
      hard-codes the burgundy a second time, so the whole UI re-harmonizes from
      this one knob. */
-  --color-primary: #340134;
+  --color-primary: #3f263c;
 
   /* Interactive — derived from --color-primary.
      -hover and -active are the brand darkened one and two steps in oklab; this
@@ -36,7 +36,7 @@
   /* Accent — a lighter, desaturated tint of the brand, used for focus rings
      and the accent badge. Relative-color oklch: lift lightness, cut chroma to
      ~40%, ease the hue a touch. Tracks --color-primary automatically. */
-  --color-accent: #c8962e; /* Paris Iskra gold, from the logo */
+  --color-accent: #a4637a; /* Paris Iskra rose, darkened from the logo script for contrast on white */
 
   /* Button variants — every brand button maps onto the interactive ramp, so
      they share one hover/active definition rather than re-deriving shades. */
