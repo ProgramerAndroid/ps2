@@ -180,6 +180,12 @@ const en = {
   "product.description": "Description",
   "product.more": "More products",
   "about.underConstruction": "Paris Iskra is under construction",
+  "home.heroLeftTitle": "AI personal shopper",
+  "home.heroLeftSubtitle": "- a tool for brands & retailers",
+  "home.heroRightTitle": "Shop preloved fashion in your",
+  "home.heroRightSubtitle": "unique style, shape and size",
+  "home.explore": "Explore",
+  "home.discover": "Discover",
   // @@EN
 } as const;
 
@@ -342,6 +348,12 @@ const pl: Record<MessageKey, string> & Partial<Record<`${string}.few` | `${strin
   "product.description": "Opis",
   "product.more": "Więcej produktów",
   "about.underConstruction": "Paris Iskra jest w budowie",
+  "home.heroLeftTitle": "Twój osobisty kurator stylu – Sztuczna inteligencja. Autentyczne piękno.",
+  "home.heroLeftSubtitle": "",
+  "home.heroRightTitle": "Kupuj modę z drugiej ręki w swoim",
+  "home.heroRightSubtitle": "unikalnym stylu, kroju i rozmiarze",
+  "home.explore": "Odkrywaj",
+  "home.discover": "Odkryj",
   // @@PL
 };
 

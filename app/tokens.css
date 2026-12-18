@@ -10,10 +10,10 @@
 @theme {
   /* Surfaces */
   --color-surface: #ffffff;
-  --color-surface-secondary: #e3e3e3;
+  --color-surface-secondary: #f2f2f2;
   --color-on-surface: #000000;
-  --color-on-surface-secondary: #6b7280;
-  --color-border: #e5e7eb;
+  --color-on-surface-secondary: #5c5c5c;
+  --color-border: #e0e0e0;
 
   /* ─── Brand: the single source of truth ────────────────────────────────
      Change THIS one value to recolor the entire storefront. Every interactive
@@ -23,24 +23,24 @@
      shades, and relative-color oklch() for the softer accent tint. Nothing
      hard-codes the burgundy a second time, so the whole UI re-harmonizes from
      this one knob. */
-  --color-primary: #3f263c;
+  --color-primary: #000000;
 
   /* Header bar: the navigation strip's background and the text/icons on it. */
-  --color-header: #533b57;
-  --color-header-text: #ffffff;
+  --color-header: #ffffff;
+  --color-header-text: #000000;
 
   /* Interactive — derived from --color-primary.
      -hover and -active are the brand darkened one and two steps in oklab; this
      is the ONLY place the pressed/hover brand shades are defined. */
   --color-interactive: var(--color-primary);
-  --color-interactive-hover: color-mix(in oklab, var(--color-primary) 85%, black);
-  --color-interactive-active: color-mix(in oklab, var(--color-primary) 72%, black);
+  --color-interactive-hover: #333333;
+  --color-interactive-active: #111111;
   --color-interactive-text: #ffffff;
 
   /* Accent — a lighter, desaturated tint of the brand, used for focus rings
      and the accent badge. Relative-color oklch: lift lightness, cut chroma to
      ~40%, ease the hue a touch. Tracks --color-primary automatically. */
-  --color-accent: #a4637a; /* Paris Iskra rose, darkened from the logo script for contrast on white */
+  --color-accent: #000000;
 
   /* Button variants — every brand button maps onto the interactive ramp, so
      they share one hover/active definition rather than re-deriving shades. */
@@ -59,14 +59,14 @@
   --color-button-shop-pay-text: #ffffff;
 
   /* Commerce */
-  --color-sale: #dc2626;
+  --color-sale: #000000;
   --color-compare: var(--color-on-surface-secondary);
 
   /* Semantic states (success/warning darkened from the theme source to meet WCAG AA 4.5:1 as text on white and as badge fills behind white text) */
-  --color-success: #047857;
-  --color-warning: #b45309;
-  --color-critical: var(--color-sale);
-  --color-info: #2563eb;
+  --color-success: #000000;
+  --color-warning: #000000;
+  --color-critical: #c81e1e;
+  --color-info: #000000;
 
   /* Overlay */
   --color-overlay: rgb(0 0 0 / 0.95);
@@ -91,7 +91,9 @@
   --font-body: system-ui, -apple-system, sans-serif;
   --font-heading: system-ui, -apple-system, sans-serif;
   /* Decorative script for the shop name in the header (see Header.tsx). */
-  --font-brand: "Great Vibes", cursive;
+  --font-brand: "Parisienne", cursive;
+  /* Navigation text: a geometric uppercase sans, the closest free match to the reference header. */
+  --font-nav: "Montserrat", system-ui, -apple-system, sans-serif;
 
   /* Easing */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);

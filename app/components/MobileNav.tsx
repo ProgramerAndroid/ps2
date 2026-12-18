@@ -60,7 +60,7 @@ export function MobileNavTrigger() {
       type="button"
       commandfor={MOBILE_NAV_DRAWER_ID}
       command="show-modal"
-      className="button-icon focus-visible:outline-accent inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-2 rounded font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
+      className="button-icon focus-visible:outline-accent inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded px-1 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
       aria-label={t("header.menu")}
       aria-controls={MOBILE_NAV_DRAWER_ID}
       aria-haspopup="dialog"
@@ -68,6 +68,7 @@ export function MobileNavTrigger() {
       onClick={() => openDialogFallback(MOBILE_NAV_DRAWER_ID)}
     >
       <img src="/icons/icon-menu.svg" alt="" className="size-5" aria-hidden="true" />
+      <span className="font-nav text-xs tracking-[0.2em] uppercase">{t("header.menu")}</span>
     </button>
   );
 }
