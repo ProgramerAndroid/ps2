@@ -7,6 +7,7 @@ import {
   type CollectionCardData,
 } from "~/components/CollectionCard";
 import { HomeHero } from "~/components/HomeHero";
+import { ScrollToNewArrivalsButton } from "~/components/ScrollToNewArrivalsButton";
 import { ProductCard, PRODUCT_CARD_FRAGMENT, type ProductCardData } from "~/components/ProductCard";
 import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
 import { selectHomeHero } from "~/lib/home-hero";
@@ -91,7 +92,12 @@ export async function loader({ context }: Route.LoaderArgs) {
 function NewArrivals({ products }: { products: readonly ProductCardData[] }) {
   const { t } = useTranslator();
   return (
-    <section className="bg-surface w-full pt-20 pb-12" aria-labelledby="new-arrivals-heading">
+    <section
+      id="new-arrivals"
+      data-scroll-section
+      className="bg-surface scroll-mt-20 w-full pt-20 pb-12"
+      aria-labelledby="new-arrivals-heading"
+    >
       <div className="max-w-page px-margin mx-auto mb-4 flex items-center justify-between gap-4">
         <h2 id="new-arrivals-heading" className="type-heading-xl">
           {t("home.newArrivals")}
@@ -142,7 +148,11 @@ function NewArrivals({ products }: { products: readonly ProductCardData[] }) {
 function ShopByCategory({ collections }: { collections: readonly CollectionCardData[] }) {
   const { t } = useTranslator();
   return (
-    <section className="w-full py-12" aria-labelledby="category-heading">
+    <section
+      data-scroll-section
+      className="scroll-mt-20 w-full py-12"
+      aria-labelledby="category-heading"
+    >
       <h2 id="category-heading" className="type-heading-xl max-w-page px-margin mx-auto mb-4">
         {t("home.shopByCategory")}
       </h2>
@@ -171,6 +181,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <HomeHero hero={hero} />
       <NewArrivals products={loaderData.featuredProducts} />
       <ShopByCategory collections={loaderData.featuredCollections} />
+      <ScrollToNewArrivalsButton />
     </main>
   );
 }

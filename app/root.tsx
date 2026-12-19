@@ -43,7 +43,7 @@ export const links: Route.LinksFunction = () => [
     href: "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Parisienne&display=swap",
   },
   { rel: "stylesheet", href: appStylesHref },
-  { rel: "icon", href: "/brand/favicon.png", type: "image/png" },
+  { rel: "icon", href: "/brand/logo_v5.svg", type: "image/svg+xml" },
 ];
 
 export const middleware: Route.MiddlewareFunction[] = [

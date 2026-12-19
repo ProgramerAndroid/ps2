@@ -14,10 +14,10 @@ export const SHOP_DISPLAY_NAME = "Paris Iskra";
 
 /** Main shop logo, served from public/brand. Overrides the Storefront API brand logo. */
 export const SHOP_LOGO: StorefrontShopLogo = {
-  url: "/brand/logo.jpg",
+  url: "/brand/logo_v5.svg",
   altText: SHOP_DISPLAY_NAME,
-  width: 1344,
-  height: 756,
+  width: 48,
+  height: 80,
 };
 
 export type StorefrontShopLogo = {

@@ -19,12 +19,13 @@ export function HomeHero({ hero }: { hero: HomeHeroData }) {
 
   return (
     <section
-      className="bleed-full grid min-h-[70dvh] grid-cols-1 md:grid-cols-2"
+      data-scroll-section
+      className="bleed-full grid min-h-[70dvh] grid-cols-1 md:min-h-[calc(100dvh-4rem)] md:grid-cols-2"
       aria-labelledby="hero-heading"
     >
       <div className="flex flex-col items-center justify-center gap-8 bg-black px-8 py-20 text-center text-white">
-        <div className="font-nav uppercase">
-          <p className="text-2xl leading-snug font-medium tracking-[0.04em] md:text-3xl">
+        <div className="font-nav flex flex-col justify-center uppercase md:min-h-[10rem]">
+          <p className="text-xl leading-snug font-medium tracking-[0.04em] md:text-2xl">
             {t("home.heroLeftTitle")}
           </p>
           {t("home.heroLeftSubtitle") ? (
@@ -38,7 +39,7 @@ export function HomeHero({ hero }: { hero: HomeHeroData }) {
         </Link>
       </div>
 
-      <div className="relative flex min-h-[60dvh] flex-col items-center justify-center gap-8 overflow-hidden bg-black px-8 py-20 text-center text-white">
+      <div className="relative flex min-h-[50dvh] flex-col md:min-h-0 items-center justify-center gap-8 overflow-hidden bg-black px-8 py-20 text-center text-white">
         {image ? (
           <img
             src={image.url}
@@ -67,7 +68,7 @@ export function HomeHero({ hero }: { hero: HomeHeroData }) {
         {image ? (
           <div aria-hidden="true" className="overlay-dark pointer-events-none absolute inset-0" />
         ) : null}
-        <div className="relative font-nav uppercase">
+        <div className="relative flex flex-col justify-center font-nav uppercase md:min-h-[10rem]">
           <h2
             id="hero-heading"
             className="text-2xl leading-snug font-medium tracking-[0.04em] md:text-3xl"

@@ -1,5 +1,5 @@
 import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
-import { SHOP_DISPLAY_NAME, SHOP_LOGO, formatPageTitle } from "~/lib/storefront-shop";
+import { SHOP_DISPLAY_NAME, formatPageTitle } from "~/lib/storefront-shop";
 
 import type { Route } from "./+types/about";
 
@@ -27,10 +27,10 @@ export default function About() {
 
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-10">
         <img
-          src={SHOP_LOGO.url}
-          alt={SHOP_LOGO.altText ?? SHOP_DISPLAY_NAME}
-          width={SHOP_LOGO.width ?? undefined}
-          height={SHOP_LOGO.height ?? undefined}
+          src="/brand/logo_v5.svg"
+          alt={SHOP_DISPLAY_NAME}
+          width={48}
+          height={80}
           className="h-64 w-auto object-contain"
         />
 
