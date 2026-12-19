@@ -37,9 +37,19 @@ const ICON_UP = (
 const SECTION_SELECTOR = "[data-scroll-section]";
 // Viewport y (px) where a section counts as "reached": the 64px header plus a margin.
 const SECTION_ANCHOR_Y = 96;
+// Sticky header height (h-16). Sections scroll so their top lands just below it.
+const HEADER_OFFSET = 64;
+// Mobile browser toolbars and fractional heights make an exact bottom check unreliable.
+const BOTTOM_TOLERANCE = 8;
 
 function isAtPageBottom() {
-  return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  const scrollHeight = document.documentElement.scrollHeight;
+  const viewportBottom = window.scrollY + window.innerHeight;
+  return viewportBottom >= scrollHeight - BOTTOM_TOLERANCE;
+}
+
+function scrollToY(top: number) {
+  window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
 }
 
 /**
@@ -54,17 +64,20 @@ export function ScrollToNewArrivalsButton() {
   useEffect(() => {
     const update = () => setAtBottom(isAtPageBottom());
     update();
+    const viewport = window.visualViewport;
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
+    viewport?.addEventListener("resize", update);
     return () => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
+      viewport?.removeEventListener("resize", update);
     };
   }, []);
 
   const handleClick = () => {
-    if (atBottom) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (isAtPageBottom()) {
+      scrollToY(0);
       return;
     }
 
@@ -78,9 +91,10 @@ export function ScrollToNewArrivalsButton() {
     const next = sections[currentIndex + 1];
 
     if (next) {
-      next.scrollIntoView({ behavior: "smooth", block: "start" });
+      const top = next.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
+      scrollToY(top);
     } else {
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+      scrollToY(document.documentElement.scrollHeight);
     }
   };
 
