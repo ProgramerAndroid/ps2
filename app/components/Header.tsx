@@ -29,6 +29,20 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           <div className="-ms-2 hidden shrink-0 max-md:block" data-hamburger-wrapper>
             <MobileNavTrigger />
           </div>
+          <Link
+            to="/"
+            aria-label={shopInfo.name}
+            title={shopInfo.name}
+            className="focus-visible:outline-accent inline-flex shrink-0 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <img
+              src="/brand/logo_v5.svg"
+              alt=""
+              width={48}
+              height={80}
+              className="h-10 w-auto object-contain md:h-12"
+            />
+          </Link>
           <nav
             aria-label={t("header.mainNav")}
             className="hidden items-center gap-8 md:flex"

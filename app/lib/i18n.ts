@@ -352,8 +352,8 @@ const pl: Record<MessageKey, string> & Partial<Record<`${string}.few` | `${strin
   "home.heroLeftSubtitle": "",
   "home.heroRightTitle": "Kupuj modę z drugiej ręki w swoim",
   "home.heroRightSubtitle": "unikalnym stylu, kroju i rozmiarze",
-  "home.explore": "Odkrywaj",
-  "home.discover": "Odkryj",
+  "home.explore": "Eksploruj",
+  "home.discover": "Odkrywaj",
   // @@PL
 };
 
