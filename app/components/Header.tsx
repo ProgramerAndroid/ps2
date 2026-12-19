@@ -12,7 +12,7 @@ function displayCount(count: number) {
 }
 
 const iconLinkClass =
-  "text-header-text focus-visible:outline-accent inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity";
+  "text-header-text focus-visible:outline-accent inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded md:h-11 md:w-11 hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity";
 
 export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
   const { t, plural } = useTranslator();
@@ -61,7 +61,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           to="/"
           aria-label={shopInfo.name}
           title={shopInfo.name}
-          className="font-nav text-header-text focus-visible:outline-accent hidden rounded-sm text-xl leading-none font-bold tracking-[0.15em] whitespace-nowrap uppercase no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:block md:text-2xl"
+          className="font-nav text-header-text focus-visible:outline-accent rounded-sm text-sm leading-none font-bold tracking-[0.05em] whitespace-nowrap uppercase no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:text-2xl md:tracking-[0.15em]"
         >
           {shopInfo.name}
         </Link>
@@ -86,7 +86,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           </Link>
           <Link
             to="/cart"
-            className="text-header-text focus-visible:outline-accent relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition motion-safe:active:scale-[0.97]"
+            className="text-header-text focus-visible:outline-accent relative inline-flex h-10 w-10 cursor-pointer md:h-11 md:w-11 items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition motion-safe:active:scale-[0.97]"
             aria-label={plural("header.cartLabel", totalQuantity)}
             aria-controls={CART_DRAWER_ID}
             aria-haspopup="dialog"

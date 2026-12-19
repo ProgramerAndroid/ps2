@@ -68,7 +68,6 @@ export function MobileNavTrigger() {
       onClick={() => openDialogFallback(MOBILE_NAV_DRAWER_ID)}
     >
       <img src="/icons/icon-menu.svg" alt="" className="size-5" aria-hidden="true" />
-      <span className="font-nav text-xs tracking-[0.2em] uppercase">{t("header.menu")}</span>
     </button>
   );
 }
