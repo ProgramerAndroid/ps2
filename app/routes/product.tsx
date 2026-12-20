@@ -10,6 +10,7 @@ import { ShopPayButton } from "@shopify/hydrogen/react";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
+import { BackButton } from "~/components/BackButton";
 import { ProductCard, PRODUCT_CARD_FRAGMENT } from "~/components/ProductCard";
 import { openCartDrawer } from "~/lib/cart-drawer";
 import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
@@ -758,9 +759,9 @@ function ProductInfo({
 
 function ProductPageContent({ product }: { product: ProductData }) {
   const { selectedVariant } = useProductForm();
-
   return (
     <section className="max-w-page px-margin mx-auto w-full pb-4">
+      <BackButton />
       <div className="product-grid mb-16 grid grid-cols-1 gap-6 md:gap-12">
         <ProductGallery product={product} selectedVariant={selectedVariant} />
         <ProductInfo product={product} selectedVariant={selectedVariant} />

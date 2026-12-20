@@ -12,6 +12,7 @@ import {
   Toolbar,
   useLoadMore,
 } from "~/components/CollectionBrowse";
+import { BackButton } from "~/components/BackButton";
 import { ProductCard } from "~/components/ProductCard";
 import { loadCollectionPage } from "~/lib/collection";
 import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
@@ -80,31 +81,6 @@ function BreadcrumbJsonLd({ collection, origin }: { collection: CollectionData; 
   return <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>;
 }
 
-function Breadcrumb({ collection }: { collection: CollectionData }) {
-  const { t } = useTranslator();
-  return (
-    <nav aria-label={t("breadcrumb.label")} className="mb-6">
-      <ol className="text-on-surface-secondary flex items-center gap-1.5 text-sm">
-        <li>
-          <Link
-            to="/"
-            className="hover:text-on-surface rounded-sm py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-safe:transition-colors"
-          >
-            {t("nav.home")}
-          </Link>
-        </li>
-        <li aria-hidden="true" className="text-on-surface-secondary">
-          /
-        </li>
-        <li>
-          <span aria-current="page" className="text-on-surface font-medium">
-            {collection.title}
-          </span>
-        </li>
-      </ol>
-    </nav>
-  );
-}
 
 function CollectionHeader({ collection }: { collection: CollectionData }) {
   return (
@@ -254,7 +230,7 @@ export default function CollectionRoute({ loaderData }: Route.ComponentProps) {
       <main className="flex-1" id="main-content" tabIndex={-1}>
         <div className="max-w-page px-margin mx-auto w-full py-8 md:py-12">
           <BreadcrumbJsonLd collection={loaderData.collection} origin={loaderData.origin} />
-          <Breadcrumb collection={loaderData.collection} />
+          <BackButton />
           <CollectionHeader collection={loaderData.collection} />
           <div className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10">
             <aside className="hidden lg:block" aria-label={t("collection.filters")}>

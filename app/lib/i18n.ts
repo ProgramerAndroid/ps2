@@ -186,6 +186,7 @@ const en = {
   "home.heroRightSubtitle": "unique style, shape and size",
   "home.explore": "Explore",
   "home.discover": "Discover",
+  "product.back": "Back",
   "scroll.next": "Next section",
   "scroll.top": "Back to top",
   // @@EN
@@ -356,6 +357,7 @@ const pl: Record<MessageKey, string> & Partial<Record<`${string}.few` | `${strin
   "home.heroRightSubtitle": "unikalnym stylu, kroju i rozmiarze",
   "home.explore": "Eksploruj",
   "home.discover": "Odkrywaj",
+  "product.back": "Wstecz",
   "scroll.next": "Następna sekcja",
   "scroll.top": "Na górę",
   // @@PL
