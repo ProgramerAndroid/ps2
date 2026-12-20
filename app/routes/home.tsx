@@ -157,7 +157,7 @@ function ShopByCategory({ collections }: { collections: readonly CollectionCardD
         {t("home.shopByCategory")}
       </h2>
       {collections.length > 0 ? (
-        <ul role="list" className="max-w-page px-margin mx-auto grid grid-cols-1 md:grid-cols-3">
+        <ul role="list" className="max-w-page px-margin mx-auto grid grid-cols-1 gap-3 md:grid-cols-3">
           {collections.map((collection) => (
             <li key={collection.handle}>
               <CollectionCard collection={collection} />
