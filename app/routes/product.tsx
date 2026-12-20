@@ -294,7 +294,7 @@ function ProductGallery({
       >
         <div
           data-product-gallery-track
-          className="flex snap-x snap-mandatory overflow-x-auto md:grid md:grid-cols-2 md:overflow-visible"
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto md:grid md:grid-cols-2 md:gap-4 md:overflow-visible"
           style={{ scrollbarWidth: "none" }}
           tabIndex={0}
           onScroll={(event) => {
@@ -312,7 +312,7 @@ function ProductGallery({
               aria-label={t("product.slide", { index: index + 1, total: images.length })}
               className="w-full shrink-0 snap-center contain-paint md:w-auto md:shrink"
             >
-              <div className="bg-surface-secondary aspect-square overflow-hidden">
+              <div className="bg-surface-secondary rounded-card aspect-square overflow-hidden">
                 <img
                   src={image.url}
                   alt={image.altText ?? product.title}
