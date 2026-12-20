@@ -95,7 +95,7 @@ function NewArrivals({ products }: { products: readonly ProductCardData[] }) {
     <section
       id="new-arrivals"
       data-scroll-section
-      className="bg-surface scroll-mt-20 w-full pt-20 pb-12"
+      className="bg-surface scroll-mt-20 w-full pt-12 pb-8"
       aria-labelledby="new-arrivals-heading"
     >
       <div className="max-w-page px-margin mx-auto mb-4 flex items-center justify-between gap-4">
@@ -150,7 +150,7 @@ function ShopByCategory({ collections }: { collections: readonly CollectionCardD
   return (
     <section
       data-scroll-section
-      className="scroll-mt-20 w-full py-12"
+      className="scroll-mt-20 w-full py-8"
       aria-labelledby="category-heading"
     >
       <h2 id="category-heading" className="type-heading-xl max-w-page px-margin mx-auto mb-4">
