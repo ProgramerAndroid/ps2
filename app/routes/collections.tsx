@@ -1,5 +1,4 @@
-import { Link } from "react-router";
-
+import { BackButton } from "~/components/BackButton";
 import { CollectionCard } from "~/components/CollectionCard";
 import { loadCollectionsPage } from "~/lib/collections";
 import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
@@ -51,32 +50,6 @@ function BreadcrumbJsonLd({ origin }: { origin: string }) {
   return <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>;
 }
 
-function Breadcrumb() {
-  const { t } = useTranslator();
-  return (
-    <nav aria-label={t("breadcrumb.label")} className="mb-6">
-      <ol className="text-on-surface-secondary flex items-center gap-1.5 text-sm">
-        <li>
-          <Link
-            to="/"
-            className="hover:text-on-surface rounded-sm py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-safe:transition-colors"
-          >
-            {t("nav.home")}
-          </Link>
-        </li>
-        <li aria-hidden="true" className="text-on-surface-secondary">
-          /
-        </li>
-        <li>
-          <span aria-current="page" className="text-on-surface font-medium">
-            {t("nav.collections")}
-          </span>
-        </li>
-      </ol>
-    </nav>
-  );
-}
-
 function CollectionsGrid({ collections }: { collections: readonly CollectionNode[] }) {
   const { t } = useTranslator();
   if (collections.length === 0) {
@@ -108,9 +81,9 @@ export default function CollectionsRoute({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslator();
   return (
     <main className="flex-1" id="main-content" tabIndex={-1}>
-      <div className="max-w-page px-margin mx-auto w-full py-8 md:py-12">
+      <div className="max-w-page px-margin mx-auto w-full pt-0 pb-8 md:pb-12">
         <BreadcrumbJsonLd origin={loaderData.origin} />
-        <Breadcrumb />
+        <BackButton spacingClassName="mt-3 mb-4" />
         <div className="mb-8">
           <h1 className="type-display text-on-surface">{t("nav.collections")}</h1>
         </div>

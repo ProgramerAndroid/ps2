@@ -228,9 +228,9 @@ export default function CollectionRoute({ loaderData }: Route.ComponentProps) {
     >
       <CollectionViewedTracker collection={loaderData.collection} />
       <main className="flex-1" id="main-content" tabIndex={-1}>
-        <div className="max-w-page px-margin mx-auto w-full py-8 md:py-12">
+        <div className="max-w-page px-margin mx-auto w-full pt-0 pb-8 md:pb-12">
           <BreadcrumbJsonLd collection={loaderData.collection} origin={loaderData.origin} />
-          <BackButton />
+          <BackButton spacingClassName="mt-3 mb-4" />
           <CollectionHeader collection={loaderData.collection} />
           <div className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10">
             <aside className="hidden lg:block" aria-label={t("collection.filters")}>

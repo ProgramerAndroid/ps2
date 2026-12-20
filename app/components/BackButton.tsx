@@ -6,7 +6,14 @@ import { useTranslator } from "~/lib/i18n";
  * "← Back" link-style button. Goes back in history when there is a previous page in
  * this session, otherwise goes to `fallbackTo` (the collections index).
  */
-export function BackButton({ fallbackTo = "/collections" }: { fallbackTo?: string }) {
+export function BackButton({
+  fallbackTo = "/collections",
+  spacingClassName = "mt-0 mb-2",
+}: {
+  fallbackTo?: string;
+  /** Tailwind margin classes for the space above and below the button. */
+  spacingClassName?: string;
+}) {
   const { t } = useTranslator();
   const navigate = useNavigate();
   const location = useLocation();
@@ -20,7 +27,7 @@ export function BackButton({ fallbackTo = "/collections" }: { fallbackTo?: strin
         if (hasHistory) void navigate(-1);
         else void navigate(fallbackTo);
       }}
-      className="text-on-surface focus-visible:outline-accent mt-2 mb-6 inline-flex min-h-touch-target items-center gap-2 rounded-sm text-sm font-normal hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
+      className={`text-on-surface focus-visible:outline-accent ${spacingClassName} inline-flex h-8 items-center gap-2 rounded-sm text-sm font-normal hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity`}
     >
       <span className="inline-flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
         <svg

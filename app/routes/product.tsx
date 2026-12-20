@@ -761,7 +761,7 @@ function ProductPageContent({ product }: { product: ProductData }) {
   const { selectedVariant } = useProductForm();
   return (
     <section className="max-w-page px-margin mx-auto w-full pb-4">
-      <BackButton />
+      <BackButton spacingClassName="mt-3 mb-4" />
       <div className="product-grid mb-16 grid grid-cols-1 gap-6 md:gap-12">
         <ProductGallery product={product} selectedVariant={selectedVariant} />
         <ProductInfo product={product} selectedVariant={selectedVariant} />
