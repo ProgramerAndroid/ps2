@@ -63,8 +63,10 @@ export function AiCuratorProvider({ children }: { children: ReactNode }) {
         role="complementary"
         aria-label={label}
         inert={!open}
-        className={`bg-surface border-border fixed inset-y-0 right-0 z-50 flex w-[420px] max-w-full flex-col border-l shadow-xl motion-safe:transition-transform motion-safe:duration-300 ${
-          open ? "translate-x-0" : "translate-x-full"
+        className={`bg-surface border-border fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] flex-col rounded-t-2xl border-t shadow-xl motion-safe:transition-transform motion-safe:duration-300 md:inset-x-auto md:inset-y-0 md:right-0 md:h-auto md:w-[420px] md:max-w-full md:rounded-none md:border-t-0 md:border-l ${
+          open
+            ? "translate-y-0 md:translate-x-0"
+            : "translate-y-full md:translate-x-full md:translate-y-0"
         }`}
       >
         <div className="border-border flex h-16 shrink-0 items-center justify-between border-b px-6">
