@@ -10,6 +10,7 @@ import { ShopPayButton } from "@shopify/hydrogen/react";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
+import { AiCuratorFab } from "~/components/AiCuratorFab";
 import { BackButton } from "~/components/BackButton";
 import { ProductCard, PRODUCT_CARD_FRAGMENT } from "~/components/ProductCard";
 import { openCartDrawer } from "~/lib/cart-drawer";
@@ -818,6 +819,7 @@ export default function ProductRoute({ loaderData }: Route.ComponentProps) {
         <ProductPageContent product={product} />
         <RelatedProducts products={relatedProducts} />
       </main>
+      <AiCuratorFab />
     </ProductProvider>
   );
 }
