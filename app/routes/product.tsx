@@ -360,11 +360,11 @@ function PriceBlock({
   const percent = salePercent(price, compareAt);
 
   return (
-    <div className="mt-4" data-product-price>
+    <div className="mt-1" data-product-price>
       <div className="inline-flex flex-wrap items-baseline gap-2">
         {compareAt && percent ? (
           <>
-            <span className="text-sale font-medium">
+            <span className="text-sale text-xl font-medium">
               <span className="sr-only">{t("product.salePriceLabel")}</span>
               {formatPrice(price, intlLocale)}
             </span>
@@ -380,7 +380,7 @@ function PriceBlock({
             </span>
           </>
         ) : (
-          <span className="text-on-surface font-medium">
+          <span className="text-on-surface text-xl font-medium">
             <span className="sr-only">{t("product.priceLabel")}</span>
             {formatPrice(price, intlLocale)}
           </span>
@@ -646,7 +646,7 @@ function AddToCart({
   return (
     <>
       <form {...formProps({ afterSubmit: openCartDrawer })}>
-        <div className="mt-6 mb-10 flex items-center gap-4">
+        <div className="mt-6 mb-3 flex items-center gap-4">
           <QuantitySelector quantity={quantity} setQuantity={setQuantity} />
         </div>
         <input type="hidden" {...register("merchandiseId", {})} />
@@ -703,9 +703,9 @@ function ProductInfo({
   const [quantity, setQuantity] = useState(1);
 
   return (
-    <div className="flex flex-col gap-6 md:sticky md:top-8 md:self-start">
+    <div className="flex flex-col gap-3 md:sticky md:top-8 md:self-start">
       <div className="pt-0">
-        <h1 className="type-display text-on-surface">{product.title}</h1>
+        <h1 className="type-heading-lg text-on-surface">{product.title}</h1>
         <PriceBlock product={product} selectedVariant={selectedVariant} />
         <InventoryHint selectedVariant={selectedVariant} />
       </div>
