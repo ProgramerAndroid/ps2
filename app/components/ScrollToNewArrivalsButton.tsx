@@ -60,9 +60,17 @@ function scrollToY(top: number) {
 export function ScrollToNewArrivalsButton() {
   const { t } = useTranslator();
   const [atBottom, setAtBottom] = useState(false);
+  // True while the hero (the first marked section) still covers the top of the screen.
+  const [overHero, setOverHero] = useState(true);
 
   useEffect(() => {
-    const update = () => setAtBottom(isAtPageBottom());
+    const update = () => {
+      setAtBottom(isAtPageBottom());
+      const hero = document.querySelector<HTMLElement>(SECTION_SELECTOR);
+      setOverHero(
+        hero ? hero.getBoundingClientRect().bottom > SECTION_ANCHOR_Y : false,
+      );
+    };
     update();
     const viewport = window.visualViewport;
     window.addEventListener("scroll", update, { passive: true });
@@ -81,17 +89,21 @@ export function ScrollToNewArrivalsButton() {
       return;
     }
 
-    const sections = Array.from(document.querySelectorAll<HTMLElement>(SECTION_SELECTOR));
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>(SECTION_SELECTOR),
+    );
     // The current section is the last one whose top has reached the anchor line
     // (just below the sticky header). The next section is the one after it.
     let currentIndex = -1;
     sections.forEach((section, index) => {
-      if (section.getBoundingClientRect().top <= SECTION_ANCHOR_Y) currentIndex = index;
+      if (section.getBoundingClientRect().top <= SECTION_ANCHOR_Y)
+        currentIndex = index;
     });
     const next = sections[currentIndex + 1];
 
     if (next) {
-      const top = next.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
+      const top =
+        next.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
       scrollToY(top);
     } else {
       scrollToY(document.documentElement.scrollHeight);
@@ -103,7 +115,7 @@ export function ScrollToNewArrivalsButton() {
       type="button"
       aria-label={atBottom ? t("scroll.top") : t("scroll.next")}
       onClick={handleClick}
-      className="focus-visible:outline-accent fixed bottom-6 left-1/2 z-40 flex h-[60px] w-[60px] -translate-x-1/2 items-center justify-center rounded-full bg-black text-white shadow-xl motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      className={`focus-visible:outline-accent fixed bottom-6 left-1/2 z-40 flex h-[60px] w-[60px] -translate-x-1/2 items-center justify-center rounded-full shadow-xl ${overHero ? "bg-white text-black" : "bg-black text-white"} motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}
     >
       {atBottom ? ICON_UP : ICON_DOWN}
     </button>

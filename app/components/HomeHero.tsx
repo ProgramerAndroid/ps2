@@ -4,6 +4,8 @@ import { Link } from "react-router";
 import { useTranslator } from "~/lib/i18n";
 import type { HomeHeroData } from "~/lib/home-hero";
 
+import { useAiCurator } from "./AiCuratorPanel";
+
 const pillClass =
   "focus-visible:outline-accent inline-flex h-11 items-center justify-center rounded-full bg-white px-8 text-sm font-normal text-black no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-transform motion-safe:active:scale-[0.97]";
 
@@ -14,8 +16,14 @@ const pillClass =
  */
 export function HomeHero({ hero }: { hero: HomeHeroData }) {
   const { t } = useTranslator();
+  const {
+    open: aiOpen,
+    openPanel: openAiCurator,
+    panelId: aiPanelId,
+  } = useAiCurator();
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
-  const image = hero.image && hero.image.url !== failedImageUrl ? hero.image : null;
+  const image =
+    hero.image && hero.image.url !== failedImageUrl ? hero.image : null;
 
   return (
     <section
@@ -34,9 +42,15 @@ export function HomeHero({ hero }: { hero: HomeHeroData }) {
             </p>
           ) : null}
         </div>
-        <Link to="/collections" className={pillClass}>
+        <button
+          type="button"
+          onClick={openAiCurator}
+          aria-controls={aiPanelId}
+          aria-expanded={aiOpen}
+          className={`${pillClass} cursor-pointer`}
+        >
           {t("home.explore")}
-        </Link>
+        </button>
       </div>
 
       <div className="relative flex min-h-[50dvh] flex-col md:min-h-0 items-center justify-center gap-8 overflow-hidden bg-black px-8 py-20 text-center text-white">
@@ -49,7 +63,8 @@ export function HomeHero({ hero }: { hero: HomeHeroData }) {
             fetchPriority="high"
             // An SSR image can fail before hydration attaches onError, so also check on mount.
             ref={(img) => {
-              if (img?.complete && img.naturalWidth === 0) setFailedImageUrl(image.url);
+              if (img?.complete && img.naturalWidth === 0)
+                setFailedImageUrl(image.url);
             }}
             onError={() => setFailedImageUrl(image.url)}
           />
@@ -66,7 +81,10 @@ export function HomeHero({ hero }: { hero: HomeHeroData }) {
           />
         )}
         {image ? (
-          <div aria-hidden="true" className="overlay-dark pointer-events-none absolute inset-0" />
+          <div
+            aria-hidden="true"
+            className="overlay-dark pointer-events-none absolute inset-0"
+          />
         ) : null}
         <div className="relative flex flex-col justify-center font-nav uppercase md:min-h-[10rem]">
           <h2

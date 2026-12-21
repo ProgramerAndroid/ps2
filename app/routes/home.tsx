@@ -6,9 +6,14 @@ import {
   COLLECTION_CARD_FRAGMENT,
   type CollectionCardData,
 } from "~/components/CollectionCard";
+import { AiCuratorProvider } from "~/components/AiCuratorPanel";
 import { HomeHero } from "~/components/HomeHero";
 import { ScrollToNewArrivalsButton } from "~/components/ScrollToNewArrivalsButton";
-import { ProductCard, PRODUCT_CARD_FRAGMENT, type ProductCardData } from "~/components/ProductCard";
+import {
+  ProductCard,
+  PRODUCT_CARD_FRAGMENT,
+  type ProductCardData,
+} from "~/components/ProductCard";
 import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
 import { selectHomeHero } from "~/lib/home-hero";
 import { storefrontClientContext } from "~/lib/storefront";
@@ -77,7 +82,8 @@ export async function loader({ context }: Route.LoaderArgs) {
   // New arrivals: the most recently created products (by creation date, not
   // publication date), newest first, in the order the Storefront API returns.
   const featuredProducts: ProductCardData[] = data?.products.nodes ?? [];
-  const featuredCollections: CollectionCardData[] = data?.collections.nodes ?? [];
+  const featuredCollections: CollectionCardData[] =
+    data?.collections.nodes ?? [];
   // The hero features the most recently updated collection, independent of the
   // category list above.
   const heroCollections = data?.heroCollections.nodes ?? [];
@@ -145,7 +151,11 @@ function NewArrivals({ products }: { products: readonly ProductCardData[] }) {
   );
 }
 
-function ShopByCategory({ collections }: { collections: readonly CollectionCardData[] }) {
+function ShopByCategory({
+  collections,
+}: {
+  collections: readonly CollectionCardData[];
+}) {
   const { t } = useTranslator();
   return (
     <section
@@ -153,11 +163,17 @@ function ShopByCategory({ collections }: { collections: readonly CollectionCardD
       className="scroll-mt-20 w-full py-8"
       aria-labelledby="category-heading"
     >
-      <h2 id="category-heading" className="type-heading-xl max-w-page px-margin mx-auto mb-4">
+      <h2
+        id="category-heading"
+        className="type-heading-xl max-w-page px-margin mx-auto mb-4"
+      >
         {t("home.shopByCategory")}
       </h2>
       {collections.length > 0 ? (
-        <ul role="list" className="max-w-page px-margin mx-auto grid grid-cols-1 gap-3 md:grid-cols-3">
+        <ul
+          role="list"
+          className="max-w-page px-margin mx-auto grid grid-cols-1 gap-3 md:grid-cols-3"
+        >
           {collections.map((collection) => (
             <li key={collection.handle}>
               <CollectionCard collection={collection} />
@@ -177,11 +193,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   );
 
   return (
-    <main className="flex-1" id="main-content" tabIndex={-1}>
-      <HomeHero hero={hero} />
-      <NewArrivals products={loaderData.featuredProducts} />
-      <ShopByCategory collections={loaderData.featuredCollections} />
-      <ScrollToNewArrivalsButton />
-    </main>
+    <AiCuratorProvider>
+      <main className="flex-1" id="main-content" tabIndex={-1}>
+        <HomeHero hero={hero} />
+        <NewArrivals products={loaderData.featuredProducts} />
+        <ShopByCategory collections={loaderData.featuredCollections} />
+        <ScrollToNewArrivalsButton />
+      </main>
+    </AiCuratorProvider>
   );
 }

@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { AiCuratorFab } from "~/components/AiCuratorFab";
+import { AiCuratorProvider } from "~/components/AiCuratorPanel";
 import { BackButton } from "~/components/BackButton";
 import { ProductCard, PRODUCT_CARD_FRAGMENT } from "~/components/ProductCard";
 import { openCartDrawer } from "~/lib/cart-drawer";
@@ -18,7 +19,10 @@ import { translatorFromRootMatch, useTranslator } from "~/lib/i18n";
 import { formatPrice, salePercent } from "~/lib/money";
 import { ProductProvider, useProductForm } from "~/lib/product";
 import { storefrontClientContext } from "~/lib/storefront";
-import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
+import {
+  formatPageTitle,
+  getShopNameFromRootMatch,
+} from "~/lib/storefront-shop";
 
 import type { Route } from "./+types/product";
 
@@ -171,8 +175,11 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
 }
 
 type ProductData = Route.ComponentProps["loaderData"]["product"];
-type ProductVariant = NonNullable<ProductData["selectedOrFirstAvailableVariant"]>;
-type RelatedProduct = Route.ComponentProps["loaderData"]["relatedProducts"][number];
+type ProductVariant = NonNullable<
+  ProductData["selectedOrFirstAvailableVariant"]
+>;
+type RelatedProduct =
+  Route.ComponentProps["loaderData"]["relatedProducts"][number];
 
 type ProductImage = {
   id?: string | null;
@@ -221,7 +228,9 @@ function buildSwatchLookup(product: ProductData) {
 }
 
 function hasSwatchData(product: ProductData, optionName: string) {
-  const option = product.options.find((candidate) => candidate.name === optionName);
+  const option = product.options.find(
+    (candidate) => candidate.name === optionName,
+  );
   return Boolean(
     option?.optionValues.some(
       (value) => value.swatch?.color || value.swatch?.image?.previewImage?.url,
@@ -251,7 +260,10 @@ function ProductViewedTracker({ product }: { product: ProductData }) {
   return null;
 }
 
-function useGalleryImages(product: ProductData, selectedVariant: ProductVariant | null) {
+function useGalleryImages(
+  product: ProductData,
+  selectedVariant: ProductVariant | null,
+) {
   return useMemo(() => {
     const images: ProductImage[] = [];
     const seen = new Set<string>();
@@ -261,7 +273,11 @@ function useGalleryImages(product: ProductData, selectedVariant: ProductVariant 
       images.push(image);
     };
 
-    addImage(selectedVariant?.image ?? product.featuredImage ?? product.images.nodes[0]);
+    addImage(
+      selectedVariant?.image ??
+        product.featuredImage ??
+        product.images.nodes[0],
+    );
     for (const image of product.images.nodes) addImage(image);
     return images;
   }, [product, selectedVariant]);
@@ -311,7 +327,10 @@ function ProductGallery({
               key={image.url}
               role="group"
               aria-roledescription="slide"
-              aria-label={t("product.slide", { index: index + 1, total: images.length })}
+              aria-label={t("product.slide", {
+                index: index + 1,
+                total: images.length,
+              })}
               className="w-full shrink-0 snap-center contain-paint md:w-auto md:shrink"
             >
               <div className="bg-surface-secondary rounded-card aspect-square overflow-hidden">
@@ -323,7 +342,9 @@ function ProductGallery({
                   className="h-full w-full object-cover"
                   loading={index === 0 ? "eager" : "lazy"}
                   fetchPriority={index === 0 ? "high" : "auto"}
-                  data-testid={index === 0 ? "product-gallery-image" : undefined}
+                  data-testid={
+                    index === 0 ? "product-gallery-image" : undefined
+                  }
                 />
               </div>
             </div>
@@ -338,7 +359,10 @@ function ProductGallery({
               className="flex items-center justify-center gap-2"
             >
               {images.map((image, index) => (
-                <span key={image.url} className={galleryDotClass(index === activeIndex)} />
+                <span
+                  key={image.url}
+                  className={galleryDotClass(index === activeIndex)}
+                />
               ))}
             </div>
           </div>
@@ -391,7 +415,11 @@ function PriceBlock({
   );
 }
 
-function InventoryHint({ selectedVariant }: { selectedVariant: ProductVariant | null }) {
+function InventoryHint({
+  selectedVariant,
+}: {
+  selectedVariant: ProductVariant | null;
+}) {
   const { t } = useTranslator();
   if (!selectedVariant) return null;
   if (!selectedVariant.availableForSale) {
@@ -402,7 +430,9 @@ function InventoryHint({ selectedVariant }: { selectedVariant: ProductVariant | 
             className="bg-critical inline-block h-2 w-2 shrink-0 rounded-full"
             aria-hidden="true"
           />
-          <span className="text-critical font-medium">{t("product.outOfStock")}</span>
+          <span className="text-critical font-medium">
+            {t("product.outOfStock")}
+          </span>
         </div>
       </div>
     );
@@ -418,7 +448,9 @@ function InventoryHint({ selectedVariant }: { selectedVariant: ProductVariant | 
           className="bg-warning inline-block h-2 w-2 shrink-0 rounded-full"
           aria-hidden="true"
         />
-        <span className="text-warning font-medium">{t("product.onlyLeft", { quantity })}</span>
+        <span className="text-warning font-medium">
+          {t("product.onlyLeft", { quantity })}
+        </span>
       </div>
     </div>
   );
@@ -443,12 +475,17 @@ function VariantOptions({ product }: { product: ProductData }) {
   const { options, register } = useProductForm();
   const swatches = useMemo(() => buildSwatchLookup(product), [product]);
   const location = useLocation();
-  const baseParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const baseParams = useMemo(
+    () => new URLSearchParams(location.search),
+    [location.search],
+  );
 
   return (
     <div className="swatch-buttons space-y-4">
       {options.map((option) => {
-        const selectedValue = option.values.find((value) => value.selected)?.name;
+        const selectedValue = option.values.find(
+          (value) => value.selected,
+        )?.name;
         const renderSwatches = hasSwatchData(product, option.name);
         const isColorOption = option.name.toLowerCase().includes("color");
 
@@ -458,7 +495,11 @@ function VariantOptions({ product }: { product: ProductData }) {
               {option.name}
               {selectedValue ? `: ${selectedValue}` : ""}
             </legend>
-            <div className="flex flex-wrap gap-2" role="group" aria-label={option.name}>
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label={option.name}
+            >
               {option.values.map((variantOption) => {
                 const valueName = variantOption.name;
                 const registered = register("optionValue", {
@@ -474,7 +515,9 @@ function VariantOptions({ product }: { product: ProductData }) {
                 );
                 const soldOut = !variantOption.available;
                 const testId = isColorOption ? "color-swatch" : undefined;
-                const swatch = renderSwatches ? swatches.get(`${option.name}:${valueName}`) : null;
+                const swatch = renderSwatches
+                  ? swatches.get(`${option.name}:${valueName}`)
+                  : null;
                 const swatchStyle = swatch?.imageUrl
                   ? { backgroundImage: `url("${swatch.imageUrl}")` }
                   : { backgroundColor: swatch?.color ?? undefined };
@@ -581,7 +624,10 @@ function QuantitySelector({
 
   return (
     <div className="shrink-0">
-      <label className="text-on-surface mb-2 block text-sm font-medium" htmlFor="quantity">
+      <label
+        className="text-on-surface mb-2 block text-sm font-medium"
+        htmlFor="quantity"
+      >
         {t("common.quantity")}
       </label>
       <div
@@ -595,7 +641,12 @@ function QuantitySelector({
           onClick={() => setQuantity(clamp(quantity - 1))}
           disabled={quantity <= 1}
         >
-          <img src="/icons/icon-minus.svg" alt="" className="size-4" aria-hidden="true" />
+          <img
+            src="/icons/icon-minus.svg"
+            alt=""
+            className="size-4"
+            aria-hidden="true"
+          />
         </button>
         <input
           type="number"
@@ -607,7 +658,9 @@ function QuantitySelector({
           className="number-reset text-on-surface h-11 w-12 rounded-none border-0 bg-transparent p-0 text-center text-sm"
           aria-label={t("common.quantity")}
           onChange={(event) =>
-            setQuantity(clamp(Number.parseInt(event.currentTarget.value, 10) || 1))
+            setQuantity(
+              clamp(Number.parseInt(event.currentTarget.value, 10) || 1),
+            )
           }
         />
         <button
@@ -617,7 +670,12 @@ function QuantitySelector({
           onClick={() => setQuantity(clamp(quantity + 1))}
           disabled={quantity >= 99}
         >
-          <img src="/icons/icon-plus.svg" alt="" className="size-4" aria-hidden="true" />
+          <img
+            src="/icons/icon-plus.svg"
+            alt=""
+            className="size-4"
+            aria-hidden="true"
+          />
         </button>
       </div>
     </div>
@@ -670,7 +728,8 @@ function AddToCart({
           />
         </div>
       ) : null}
-      {[...errors.userErrors, ...errors.warnings, ...errors.networkErrors].length ? (
+      {[...errors.userErrors, ...errors.warnings, ...errors.networkErrors]
+        .length ? (
         <div className="mt-3 grid gap-1 text-sm" role="alert">
           {errors.userErrors.map((error) => (
             <p key={error.message} className="text-critical">
@@ -725,9 +784,15 @@ function ProductInfo({
       </div>
 
       <h2 className="sr-only">{t("product.details")}</h2>
-      <details className="group border-border border-t border-b" name="product-details" open>
+      <details
+        className="group border-border border-t border-b"
+        name="product-details"
+        open
+      >
         <summary className="marker-hidden text-on-surface hover:text-on-surface-secondary flex cursor-pointer items-center justify-between px-1 py-4 text-sm font-medium">
-          <span className="text-sm font-medium">{t("product.description")}</span>
+          <span className="text-sm font-medium">
+            {t("product.description")}
+          </span>
           <span
             className="ms-4 size-4 shrink-0 group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
             aria-hidden="true"
@@ -737,7 +802,9 @@ function ProductInfo({
         </summary>
         <div className="richtext text-on-surface-secondary px-1 pb-4 text-base">
           {product.descriptionHtml ? (
-            <div dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
+            <div
+              dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
+            />
           ) : (
             <p>{product.description}</p>
           )}
@@ -810,16 +877,20 @@ export default function ProductRoute({ loaderData }: Route.ComponentProps) {
         void navigate(url, {
           replace: true,
           preventScrollReset: true,
-          ...(result.status === "resolved" ? { defaultShouldRevalidate: false } : {}),
+          ...(result.status === "resolved"
+            ? { defaultShouldRevalidate: false }
+            : {}),
         });
       }}
     >
       <ProductViewedTracker product={product} />
-      <main className="flex-1" id="main-content" tabIndex={-1}>
-        <ProductPageContent product={product} />
-        <RelatedProducts products={relatedProducts} />
-      </main>
-      <AiCuratorFab />
+      <AiCuratorProvider>
+        <main className="flex-1" id="main-content" tabIndex={-1}>
+          <ProductPageContent product={product} />
+          <RelatedProducts products={relatedProducts} />
+        </main>
+        <AiCuratorFab />
+      </AiCuratorProvider>
     </ProductProvider>
   );
 }
