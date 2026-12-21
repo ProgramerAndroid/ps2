@@ -57,14 +57,11 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           </nav>
         </div>
 
-        <Link
-          to="/"
-          aria-label={shopInfo.name}
-          title={shopInfo.name}
-          className="font-nav focus-visible:outline-accent max-md:text-black max-md:dark:text-white rounded-sm text-sm leading-none font-bold tracking-[0.05em] whitespace-nowrap uppercase no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:text-2xl md:tracking-[0.15em]"
+        <span
+          className="font-nav max-md:text-black max-md:dark:text-white text-sm leading-none font-bold tracking-[0.05em] whitespace-nowrap uppercase md:text-2xl md:tracking-[0.15em]"
         >
           {shopInfo.name}
-        </Link>
+        </span>
 
         <div className="flex items-center justify-end">
           <Link
