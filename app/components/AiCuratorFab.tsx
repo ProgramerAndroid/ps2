@@ -1,10 +1,6 @@
 import { useTranslator } from "~/lib/i18n";
 
-import { useAiCurator } from "./AiCuratorPanel";
-
-// Eight-pointed star: outer points at every 45°, inner points halfway between them.
-const STAR_POINTS =
-  "12,1 13.53,8.3 19.78,4.22 15.7,10.47 23,12 15.7,13.53 19.78,19.78 13.53,15.7 12,23 10.47,15.7 4.22,19.78 8.3,13.53 1,12 8.3,10.47 4.22,4.22 10.47,8.3";
+import { AI_CURATOR_STAR_POINTS, useAiCurator } from "./AiCuratorPanel";
 
 /**
  * 60px floating action button, bottom centre. Hovering (or focusing) it glows and shows
@@ -39,7 +35,7 @@ export function AiCuratorFab() {
           className="size-7"
           aria-hidden="true"
         >
-          <polygon points={STAR_POINTS} />
+          <polygon points={AI_CURATOR_STAR_POINTS} />
         </svg>
       </button>
     </div>

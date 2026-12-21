@@ -193,7 +193,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   );
 
   return (
-    <AiCuratorProvider>
+    <AiCuratorProvider variant="home">
       <main className="flex-1" id="main-content" tabIndex={-1}>
         <HomeHero hero={hero} />
         <NewArrivals products={loaderData.featuredProducts} />

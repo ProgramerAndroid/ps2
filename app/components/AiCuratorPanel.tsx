@@ -7,8 +7,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useLocation } from "react-router";
 
 import { useTranslator } from "~/lib/i18n";
+
+// Eight-pointed star: outer points at every 45°, inner points halfway between them.
+export const AI_CURATOR_STAR_POINTS =
+  "12,1 13.53,8.3 19.78,4.22 15.7,10.47 23,12 15.7,13.53 19.78,19.78 13.53,15.7 12,23 10.47,15.7 4.22,19.78 8.3,13.53 1,12 8.3,10.47 4.22,4.22 10.47,8.3";
 
 const INTRO_PARAGRAPHS = [
   "Every story begins with a spark.",
@@ -27,14 +32,29 @@ type AiCuratorContextValue = {
 const AiCuratorContext = createContext<AiCuratorContextValue | null>(null);
 
 /**
- * Owns the AI curator side panel (420px on desktop, full width on small screens) and
+ * Owns the AI curator side panel (420px on desktop, a bottom sheet on small screens) and
  * shares its open state with the buttons inside `children` via `useAiCurator`.
+ *
+ * - `product`: the panel title is shown at the top.
+ * - `home`: no title at the top; a FAB-style "Inspire me" button sits below the content.
  */
-export function AiCuratorProvider({ children }: { children: ReactNode }) {
+export function AiCuratorProvider({
+  children,
+  variant = "product",
+}: {
+  children: ReactNode;
+  variant?: "product" | "home";
+}) {
   const { t } = useTranslator();
   const label = t("aiCurator.label");
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const location = useLocation();
+
+  // Any navigation (the page Back button, browser back, or a link) collapses the panel.
+  useEffect(() => {
+    setOpen(false);
+  }, [location.key]);
 
   useEffect(() => {
     if (!open) return;
@@ -70,14 +90,16 @@ export function AiCuratorProvider({ children }: { children: ReactNode }) {
         }`}
       >
         <div className="border-border flex h-16 shrink-0 items-center justify-between border-b px-6">
-          <span className="font-nav text-on-surface text-sm font-medium tracking-[0.15em] uppercase">
-            {label}
-          </span>
+          {variant === "product" ? (
+            <span className="font-nav text-on-surface text-sm font-medium tracking-[0.15em] uppercase">
+              {label}
+            </span>
+          ) : null}
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label={t("common.close")}
-            className="text-on-surface focus-visible:outline-accent inline-flex size-11 cursor-pointer items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 hover:opacity-70"
+            className="text-on-surface focus-visible:outline-accent ms-auto inline-flex size-11 cursor-pointer items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 hover:opacity-70"
           >
             <img
               src="/icons/icon-x.svg"
@@ -97,6 +119,28 @@ export function AiCuratorProvider({ children }: { children: ReactNode }) {
             </p>
           ))}
         </div>
+        {variant === "home" ? (
+          <div className="border-border flex shrink-0 flex-col items-center justify-center gap-2 border-t px-6 py-4">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={label}
+              className="focus-visible:outline-accent flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-black text-white shadow-lg motion-safe:transition-shadow motion-safe:duration-300 hover:shadow-[0_0_24px_6px_rgba(255,255,255,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="size-7"
+                aria-hidden="true"
+              >
+                <polygon points={AI_CURATOR_STAR_POINTS} />
+              </svg>
+            </button>
+            <span className="font-nav text-on-surface text-base font-medium">
+              {label}
+            </span>
+          </div>
+        ) : null}
       </aside>
     </AiCuratorContext.Provider>
   );
