@@ -13,8 +13,8 @@ const ICON_DOWN = (
     className="size-5"
     aria-hidden="true"
   >
-    <line x1="12" y1="5" x2="12" y2="19" />
-    <polyline points="5 12 12 19 19 12" />
+    <line x1="12" y1="2" x2="12" y2="22" />
+    <polyline points="1 13 12 22 23 13" />
   </svg>
 );
 
@@ -29,8 +29,8 @@ const ICON_UP = (
     className="size-5"
     aria-hidden="true"
   >
-    <line x1="12" y1="19" x2="12" y2="5" />
-    <polyline points="5 12 12 5 19 12" />
+    <line x1="12" y1="22" x2="12" y2="2" />
+    <polyline points="1 11 12 2 23 11" />
   </svg>
 );
 
@@ -103,7 +103,7 @@ export function ScrollToNewArrivalsButton() {
       type="button"
       aria-label={atBottom ? t("scroll.top") : t("scroll.next")}
       onClick={handleClick}
-      className="focus-visible:outline-accent fixed bottom-6 left-1/2 z-40 flex size-14 -translate-x-1/2 items-center justify-center rounded-full bg-white text-black shadow-xl motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="focus-visible:outline-accent fixed bottom-6 left-1/2 z-40 flex h-[60px] w-[60px] -translate-x-1/2 items-center justify-center rounded-full bg-black text-white shadow-xl motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {atBottom ? ICON_UP : ICON_DOWN}
     </button>
