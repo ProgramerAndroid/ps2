@@ -89,7 +89,7 @@ function CollectionHeader({ collection }: { collection: CollectionData }) {
         <div>
           <h1 className="type-display text-on-surface mb-2">{collection.title}</h1>
           {collection.description ? (
-            <div className="richtext text-on-surface-secondary type-body-sm max-w-2xl">
+            <div className="richtext text-on-surface-secondary type-body-lg max-w-2xl">
               <p>{collection.description}</p>
             </div>
           ) : null}
