@@ -704,24 +704,13 @@ function ProductInfo({
 
   return (
     <div className="flex flex-col gap-6 md:sticky md:top-8 md:self-start">
-      <div className="pt-4 md:pt-8">
-        {product.vendor ? (
-          <p className="type-body-sm text-on-surface-secondary mb-4 tracking-wide uppercase">
-            {product.vendor}
-          </p>
-        ) : null}
+      <div className="pt-0">
         <h1 className="type-display text-on-surface">{product.title}</h1>
         <PriceBlock product={product} selectedVariant={selectedVariant} />
         <InventoryHint selectedVariant={selectedVariant} />
       </div>
 
       <span className="sr-only" aria-live="polite" id="inventory-status" />
-
-      {product.description ? (
-        <div className="type-body-sm text-on-surface-secondary leading-relaxed">
-          {product.description}
-        </div>
-      ) : null}
 
       <div data-product-form>
         <span className="sr-only" aria-live="polite" data-add-to-cart-status />
