@@ -27,10 +27,10 @@ export default function About() {
 
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-10">
         <img
-          src="/brand/logo_v5.svg"
+          src="/brand/logo_big_v6.jpg"
           alt={SHOP_DISPLAY_NAME}
-          width={48}
-          height={80}
+          width={1024}
+          height={1024}
           className="h-64 w-auto object-contain"
         />
 
