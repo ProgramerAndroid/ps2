@@ -33,7 +33,7 @@ export default function About() {
           alt={SHOP_DISPLAY_NAME}
           width={1024}
           height={1024}
-          className="h-64 w-auto object-contain"
+          className="h-64 w-auto object-contain max-md:rounded-2xl"
         />
 
         <p className="type-body-lg text-on-surface text-center leading-relaxed">
