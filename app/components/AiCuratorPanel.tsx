@@ -60,7 +60,14 @@ export function AiCuratorProvider({
 
   // Only the close button closes the window (plus navigating to another page).
   useEffect(() => {
-    if (open) dialogRef.current?.focus();
+    if (!open) return;
+    // Stop the page behind the window from scrolling while it is open.
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [open]);
 
   const value = useMemo<AiCuratorContextValue>(
@@ -130,7 +137,7 @@ export function AiCuratorProvider({
               </svg>
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto px-6 py-6">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-6">
             {INTRO_PARAGRAPHS.map((paragraph) => (
               <p
                 key={paragraph}

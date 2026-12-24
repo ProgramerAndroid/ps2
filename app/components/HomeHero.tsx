@@ -7,7 +7,7 @@ import type { HomeHeroData } from "~/lib/home-hero";
 import { useAiCurator } from "./AiCuratorPanel";
 
 const pillClass =
-  "focus-visible:outline-accent inline-flex h-11 items-center justify-center rounded-full bg-white px-8 text-sm font-normal text-black no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-transform motion-safe:active:scale-[0.97]";
+  "focus-visible:outline-accent inline-flex h-11 items-center justify-center rounded-full bg-white px-8 text-base font-normal text-black no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-transform motion-safe:active:scale-[0.97]";
 
 /**
  * Two-panel home hero: a text panel on black beside the store's featured collection
