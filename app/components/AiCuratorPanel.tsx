@@ -140,27 +140,25 @@ export function AiCuratorProvider({
               </p>
             ))}
           </div>
-          {variant === "home" ? (
-            <div className="border-white/30 flex shrink-0 flex-col items-center justify-center gap-2 border-t px-6 py-4">
-              <button
-                type="button"
-                aria-label={label}
-                className="focus-visible:outline-accent flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-black text-white shadow-lg motion-safe:transition-shadow motion-safe:duration-300 hover:shadow-[0_0_24px_6px_rgba(255,255,255,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          <div className="border-white/30 flex shrink-0 flex-col items-center justify-center gap-2 border-t px-6 py-4">
+            <button
+              type="button"
+              aria-label={label}
+              className="focus-visible:outline-accent flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-black text-white shadow-lg motion-safe:transition-shadow motion-safe:duration-300 hover:shadow-[0_0_24px_6px_rgba(255,255,255,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="size-7"
+                aria-hidden="true"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="size-7"
-                  aria-hidden="true"
-                >
-                  <polygon points={AI_CURATOR_STAR_POINTS} />
-                </svg>
-              </button>
-              <span className="font-nav text-white text-base font-medium">
-                {label}
-              </span>
-            </div>
-          ) : null}
+                <polygon points={AI_CURATOR_STAR_POINTS} />
+              </svg>
+            </button>
+            <span className="font-nav text-white text-base font-medium">
+              {label}
+            </span>
+          </div>
         </aside>
       </div>
     </AiCuratorContext.Provider>
