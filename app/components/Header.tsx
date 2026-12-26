@@ -1,7 +1,13 @@
 import { Link } from "react-router";
 
 import { useCart } from "~/lib/cart";
-import { CART_DRAWER_ID, SEARCH_DRAWER_ID, openDialogFromLinkClick } from "~/lib/cart-drawer";
+import {
+  CART_DRAWER_ID,
+  MOBILE_NAV_DRAWER_ID,
+  SEARCH_DRAWER_ID,
+  openDialogFallback,
+  openDialogFromLinkClick,
+} from "~/lib/cart-drawer";
 import { useTranslator } from "~/lib/i18n";
 import type { StorefrontShop } from "~/lib/storefront-shop";
 
@@ -26,7 +32,10 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
         data-header-nav-group
       >
         <div className="flex min-w-0 items-center gap-2">
-          <div className="-ms-2 hidden shrink-0 max-md:block" data-hamburger-wrapper>
+          <div
+            className="-ms-2 hidden shrink-0 max-md:block"
+            data-hamburger-wrapper
+          >
             <MobileNavTrigger />
           </div>
           <Link
@@ -48,18 +57,21 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             className="hidden items-center gap-8 md:flex"
             data-desktop-nav
           >
-            <Link
-              to="/collections"
-              className="font-nav text-header-text focus-visible:outline-accent rounded-sm text-xs font-medium tracking-[0.2em] whitespace-nowrap uppercase no-underline hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
+            <button
+              type="button"
+              commandfor={MOBILE_NAV_DRAWER_ID}
+              command="show-modal"
+              aria-controls={MOBILE_NAV_DRAWER_ID}
+              aria-haspopup="dialog"
+              className="font-nav text-header-text focus-visible:outline-accent cursor-pointer rounded-sm text-xs font-medium tracking-[0.2em] whitespace-nowrap uppercase hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
+              onClick={() => openDialogFallback(MOBILE_NAV_DRAWER_ID)}
             >
-              {t("nav.collections")}
-            </Link>
+              MENU
+            </button>
           </nav>
         </div>
 
-        <span
-          className="font-nav max-md:text-black max-md:dark:text-white text-sm leading-none font-bold tracking-[0.05em] whitespace-nowrap uppercase md:text-2xl md:tracking-[0.15em]"
-        >
+        <span className="font-nav max-md:text-black max-md:dark:text-white text-sm leading-none font-bold tracking-[0.05em] whitespace-nowrap uppercase md:text-2xl md:tracking-[0.15em]">
           {shopInfo.name}
         </span>
 
@@ -71,15 +83,28 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             aria-controls={SEARCH_DRAWER_ID}
             aria-haspopup="dialog"
             data-testid="search-trigger"
-            onClick={(event) => openDialogFromLinkClick(event, SEARCH_DRAWER_ID)}
+            onClick={(event) =>
+              openDialogFromLinkClick(event, SEARCH_DRAWER_ID)
+            }
           >
-            <img src="/icons/icon-search.svg" alt="" className="size-5" aria-hidden="true" />
+            <img
+              src="/icons/icon-search.svg"
+              alt=""
+              className="size-6"
+              aria-hidden="true"
+            />
           </Link>
-          <Link to="/about" className={iconLinkClass} aria-label={t("nav.about")}>
-            <img src="/icons/icon-about.svg" alt="" className="size-5" aria-hidden="true" />
-          </Link>
-          <Link to="/account" className={iconLinkClass} aria-label={t("nav.account")}>
-            <img src="/icons/icon-user.svg" alt="" className="size-5" aria-hidden="true" />
+          <Link
+            to="/account"
+            className={iconLinkClass}
+            aria-label={t("nav.account")}
+          >
+            <img
+              src="/icons/icon-user.svg"
+              alt=""
+              className="size-6"
+              aria-hidden="true"
+            />
           </Link>
           <Link
             to="/cart"
@@ -91,10 +116,10 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             onClick={(event) => openDialogFromLinkClick(event, CART_DRAWER_ID)}
           >
             <span
-              className="relative inline-flex size-5 shrink-0 items-center justify-center"
+              className="relative inline-flex size-6 shrink-0 items-center justify-center"
               aria-hidden="true"
             >
-              <img src="/icons/icon-cart.svg" alt="" className="size-5" />
+              <img src="/icons/icon-cart.svg" alt="" className="size-6" />
               {totalQuantity > 0 ? (
                 <span className="bg-header-text text-header absolute end-0 top-0 flex h-5 min-w-5 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-1 text-xs font-medium">
                   {displayCount(totalQuantity)}
