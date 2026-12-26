@@ -896,7 +896,15 @@
 /* The mobile menu icon turns 90° while the side menu is open. The drawer's open state
    is read from the page with :has(), so no script is needed. */
 .menu-trigger-icon {
-  transition: rotate 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: rotate 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The side menu slides slower than the other drawers, so the icon turn is visible. */
+.drawer-left.menu-drawer {
+  transition:
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 600ms allow-discrete,
+    display 600ms allow-discrete;
 }
 
 body:has(.drawer-left[open]) .menu-trigger-icon {

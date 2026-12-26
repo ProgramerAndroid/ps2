@@ -27,7 +27,7 @@ export function MobileNav() {
   return (
     <dialog
       id={MOBILE_NAV_DRAWER_ID}
-      className="drawer-left bg-surface text-on-surface"
+      className="drawer-left menu-drawer bg-surface text-on-surface"
       aria-label={t("header.mobileNav")}
       data-testid="mobile-nav"
       closedby="any"
