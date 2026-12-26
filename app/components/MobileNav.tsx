@@ -86,6 +86,7 @@ export function MobileNav() {
           <nav aria-label={t("header.mobileNav")}>
             <ul role="list" className="flex flex-col divide-y divide-black">
               {[
+                { to: "/", label: t("nav.home") },
                 { to: "/collections", label: t("nav.collections") },
                 { to: "/about", label: t("nav.ourStory") },
               ].map((item) => (

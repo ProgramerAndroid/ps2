@@ -4,10 +4,11 @@ import { useTranslator } from "~/lib/i18n";
 
 /**
  * "← Back" link-style button. Goes back in history when there is a previous page in
- * this session, otherwise goes to `fallbackTo` (the collections index).
+ * this session, otherwise goes to `fallbackTo` (the home page), so it always leads
+ * somewhere inside the storefront.
  */
 export function BackButton({
-  fallbackTo = "/collections",
+  fallbackTo = "/",
   spacingClassName = "mt-0 mb-2",
 }: {
   fallbackTo?: string;
