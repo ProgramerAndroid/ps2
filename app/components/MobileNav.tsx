@@ -38,7 +38,7 @@ export function MobileNav() {
             type="button"
             commandfor={MOBILE_NAV_DRAWER_ID}
             command="close"
-            className="button-icon focus-visible:outline-accent -me-3 ms-auto inline-flex h-11 w-11 cursor-pointer md:-me-3.5 md:h-14 md:w-14 items-center justify-center rounded font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
+            className="button-icon focus-visible:outline-accent -me-3 ms-auto inline-flex h-11 w-11 cursor-pointer md:-me-[17px] md:h-14 md:w-14 items-center justify-center rounded font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
             aria-label={t("common.close")}
             onClick={() => closeMobileNavDrawer()}
           >
