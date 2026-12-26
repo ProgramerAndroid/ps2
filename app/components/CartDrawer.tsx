@@ -306,7 +306,7 @@ export function CartDrawer() {
       </span>
       <dialog
         id={CART_DRAWER_ID}
-        className="drawer-right bg-surface text-on-surface"
+        className="drawer-right cart-drawer bg-surface text-on-surface"
         aria-labelledby="cart-drawer-title"
         data-testid="cart-drawer"
         closedby="any"
