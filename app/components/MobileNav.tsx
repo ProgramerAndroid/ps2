@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import {
   closeMobileNavDrawer,
@@ -15,13 +15,13 @@ import { AI_CURATOR_STAR_POINTS } from "./AiCuratorPanel";
  * Menu item label: a spark appears in a reserved slot on the left and the text nudges
  * right. The parent must have the `group` class.
  */
-function MenuItemLabel({ children }: { children: ReactNode }) {
+function MenuItemLabel({ children, active = false }: { children: ReactNode; active?: boolean }) {
   return (
     <span className="flex min-w-0 items-center gap-2">
       <svg
         viewBox="0 0 24 24"
         fill="currentColor"
-        className="size-4 shrink-0 -rotate-45 scale-50 opacity-0 motion-safe:transition-[opacity,transform] motion-safe:duration-300 group-hover:rotate-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:rotate-0 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+        className={`menu-spark size-4 shrink-0 -rotate-45 scale-50 opacity-0 motion-safe:transition-[opacity,transform] motion-safe:duration-300 group-hover:rotate-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:rotate-0 group-focus-visible:scale-100 group-focus-visible:opacity-100${active ? " menu-spark-active" : ""}`}
         aria-hidden="true"
       >
         <polygon points={AI_CURATOR_STAR_POINTS} />
@@ -35,6 +35,7 @@ function MenuItemLabel({ children }: { children: ReactNode }) {
 
 export function MobileNav() {
   const { t } = useTranslator();
+  const { pathname } = useLocation();
   const [theme, setTheme] = useState<Theme>("light");
 
   // The stored choice is applied before paint; read it back once mounted.
@@ -62,28 +63,36 @@ export function MobileNav() {
             type="button"
             commandfor={MOBILE_NAV_DRAWER_ID}
             command="close"
-            className="button-icon focus-visible:outline-accent -me-3 ms-auto inline-flex h-11 w-11 cursor-pointer md:-me-[17px] md:h-14 md:w-14 items-center justify-center rounded font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
+            className="button-icon focus-visible:outline-accent relative -me-3 ms-auto inline-flex h-11 w-11 cursor-pointer md:-me-[17px] md:h-14 md:w-14 items-center justify-center rounded font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
             aria-label={t("common.close")}
             onClick={() => closeMobileNavDrawer()}
           >
-            {/* Phones: the hamburger icon, turned 90° while the menu is open (see .menu-trigger-icon). */}
+            {/* Phones: the hamburger turns into the × as the menu opens (see .menu-close-hamburger). */}
             <img
               src="/icons/icon-menu.svg"
               alt=""
-              className="menu-trigger-icon size-5 max-md:block md:hidden"
+              className="menu-close-hamburger absolute inset-0 m-auto size-5 md:hidden"
               aria-hidden="true"
             />
-            {/* Desktop keeps the × icon. */}
             <img
               src="/icons/icon-x.svg"
               alt=""
-              className="size-7 max-md:hidden"
+              className="menu-close-x absolute inset-0 m-auto size-5 md:size-7"
               aria-hidden="true"
             />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
-          <nav aria-label={t("header.mobileNav")}>
+          <nav aria-label={t("header.mobileNav")} className="relative">
+            {/* One spark that travels down the list, revealing each item (see .menu-travel-spark). */}
+            <svg
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="menu-travel-spark pointer-events-none absolute start-0 size-4"
+              aria-hidden="true"
+            >
+              <polygon points={AI_CURATOR_STAR_POINTS} />
+            </svg>
             <ul role="list" className="flex flex-col divide-y divide-black">
               {[
                 { to: "/", label: t("nav.home") },
@@ -96,7 +105,13 @@ export function MobileNav() {
                     className="group min-h-touch-target text-on-surface flex items-center justify-between rounded-sm text-xl font-normal no-underline hover:opacity-70 motion-safe:transition-opacity"
                     onClick={() => closeMobileNavDrawer()}
                   >
-                    <MenuItemLabel>{item.label}</MenuItemLabel>
+                    <MenuItemLabel
+                      active={
+                        item.to === "/" ? pathname === "/" : pathname.startsWith(item.to)
+                      }
+                    >
+                      {item.label}
+                    </MenuItemLabel>
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
