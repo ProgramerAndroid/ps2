@@ -899,12 +899,30 @@
   transition: rotate 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The side menu slides slower than the other drawers, so the icon turn is visible. */
+/* The side menu opens like a theatre curtain: it is revealed from its centre line
+   outward to both edges instead of sliding in. The clip-path is animated, and the
+   transform is cleared so the panel stays in place. */
+.drawer-left.menu-drawer,
+.drawer-left.menu-drawer[open] {
+  transform: none;
+}
+
 .drawer-left.menu-drawer {
+  clip-path: inset(0 50% 0 50%);
   transition:
-    transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
-    overlay 600ms allow-discrete,
-    display 600ms allow-discrete;
+    clip-path 700ms cubic-bezier(0.65, 0, 0.35, 1),
+    overlay 700ms allow-discrete,
+    display 700ms allow-discrete;
+}
+
+.drawer-left.menu-drawer[open] {
+  clip-path: inset(0 0 0 0);
+}
+
+@starting-style {
+  .drawer-left.menu-drawer[open] {
+    clip-path: inset(0 50% 0 50%);
+  }
 }
 
 body:has(.drawer-left[open]) .menu-trigger-icon {
@@ -912,7 +930,8 @@ body:has(.drawer-left[open]) .menu-trigger-icon {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-trigger-icon {
+  .menu-trigger-icon,
+  .drawer-left.menu-drawer {
     transition: none;
   }
 }

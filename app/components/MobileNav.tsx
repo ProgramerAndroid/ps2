@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import {
@@ -8,6 +8,30 @@ import {
 } from "~/lib/cart-drawer";
 import { useTranslator } from "~/lib/i18n";
 import { applyTheme, readTheme, type Theme } from "~/lib/theme";
+
+import { AI_CURATOR_STAR_POINTS } from "./AiCuratorPanel";
+
+/**
+ * Menu item label: a spark appears in a reserved slot on the left and the text nudges
+ * right. The parent must have the `group` class.
+ */
+function MenuItemLabel({ children }: { children: ReactNode }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <svg
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        className="size-4 shrink-0 -rotate-45 scale-50 opacity-0 motion-safe:transition-[opacity,transform] motion-safe:duration-300 group-hover:rotate-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:rotate-0 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+        aria-hidden="true"
+      >
+        <polygon points={AI_CURATOR_STAR_POINTS} />
+      </svg>
+      <span className="motion-safe:transition-transform motion-safe:duration-300 group-hover:translate-x-1.5 group-focus-visible:translate-x-1.5">
+        {children}
+      </span>
+    </span>
+  );
+}
 
 export function MobileNav() {
   const { t } = useTranslator();
@@ -68,10 +92,10 @@ export function MobileNav() {
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="min-h-touch-target text-on-surface flex items-center justify-between rounded-sm text-xl font-normal no-underline hover:opacity-70 motion-safe:transition-opacity"
+                    className="group min-h-touch-target text-on-surface flex items-center justify-between rounded-sm text-xl font-normal no-underline hover:opacity-70 motion-safe:transition-opacity"
                     onClick={() => closeMobileNavDrawer()}
                   >
-                    <span>{item.label}</span>
+                    <MenuItemLabel>{item.label}</MenuItemLabel>
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
@@ -93,11 +117,11 @@ export function MobileNav() {
                   type="button"
                   onClick={toggleTheme}
                   aria-pressed={theme === "dark"}
-                  className="min-h-touch-target text-on-surface flex w-full cursor-pointer items-center justify-between rounded-sm text-xl font-normal hover:opacity-70 motion-safe:transition-opacity"
+                  className="group min-h-touch-target text-on-surface flex w-full cursor-pointer items-center justify-between rounded-sm text-xl font-normal hover:opacity-70 motion-safe:transition-opacity"
                 >
-                  <span>
+                  <MenuItemLabel>
                     {theme === "dark" ? t("theme.day") : t("theme.night")}
-                  </span>
+                  </MenuItemLabel>
                   {theme === "dark" ? (
                     <svg
                       viewBox="0 0 24 24"
