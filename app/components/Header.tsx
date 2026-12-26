@@ -71,7 +71,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           </nav>
         </div>
 
-        <span className="font-nav max-md:text-black max-md:dark:text-white text-sm leading-none font-bold tracking-[0.05em] whitespace-nowrap uppercase md:text-2xl md:tracking-[0.15em]">
+        <span className="font-nav max-md:text-header-text text-sm leading-none font-bold tracking-[0.05em] whitespace-nowrap uppercase md:text-2xl md:tracking-[0.15em]">
           {shopInfo.name}
         </span>
 
