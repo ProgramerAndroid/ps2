@@ -13,19 +13,12 @@ export function MobileNav() {
     <dialog
       id={MOBILE_NAV_DRAWER_ID}
       className="drawer-left bg-surface text-on-surface"
-      aria-labelledby="mobile-nav-title"
+      aria-label={t("header.mobileNav")}
       data-testid="mobile-nav"
       closedby="any"
     >
       <div className="flex h-full flex-col">
         <div className="min-h-touch-target relative flex shrink-0 items-center border-b border-black px-4 py-1">
-          <span
-            className="text-on-surface pointer-events-none absolute left-1/2 -translate-x-1/2 text-sm font-medium md:hidden"
-            id="mobile-nav-title"
-            aria-live="polite"
-          >
-            {t("header.mobileNav")}
-          </span>
           <button
             type="button"
             commandfor={MOBILE_NAV_DRAWER_ID}
@@ -44,25 +37,34 @@ export function MobileNav() {
         </div>
         <div className="flex-1 overflow-y-auto p-4">
           <nav aria-label={t("header.mobileNav")}>
-            <ul role="list" className="divide-y divide-black flex flex-col">
-              <li>
-                <Link
-                  to="/collections"
-                  className="min-h-touch-target text-on-surface flex items-center rounded-sm text-xl font-normal no-underline hover:opacity-70 motion-safe:transition-opacity"
-                  onClick={() => closeMobileNavDrawer()}
-                >
-                  {t("nav.collections")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/about"
-                  className="min-h-touch-target text-on-surface flex items-center rounded-sm text-xl font-normal no-underline hover:opacity-70 motion-safe:transition-opacity"
-                  onClick={() => closeMobileNavDrawer()}
-                >
-                  {t("nav.ourStory")}
-                </Link>
-              </li>
+            <ul role="list" className="flex flex-col divide-y divide-black">
+              {[
+                { to: "/collections", label: t("nav.collections") },
+                { to: "/about", label: t("nav.ourStory") },
+              ].map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="min-h-touch-target text-on-surface flex items-center justify-between rounded-sm text-xl font-normal no-underline hover:opacity-70 motion-safe:transition-opacity"
+                    onClick={() => closeMobileNavDrawer()}
+                  >
+                    <span>{item.label}</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="size-5 shrink-0"
+                      aria-hidden="true"
+                    >
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
         </div>
