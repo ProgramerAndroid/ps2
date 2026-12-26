@@ -62,13 +62,26 @@ export function ScrollToNewArrivalsButton() {
   const [atBottom, setAtBottom] = useState(false);
   // True while the hero (the first marked section) still covers the top of the screen.
   const [overHero, setOverHero] = useState(true);
+  // On mobile, while the hero is on screen, the button sits on the seam between the
+  // two hero panels (their stacked boundary). Viewport y of that seam, or null.
+  const [seamTop, setSeamTop] = useState<number | null>(null);
 
   useEffect(() => {
     const update = () => {
       setAtBottom(isAtPageBottom());
       const hero = document.querySelector<HTMLElement>(SECTION_SELECTOR);
-      setOverHero(
-        hero ? hero.getBoundingClientRect().bottom > SECTION_ANCHOR_Y : false,
+      const heroVisible = hero
+        ? hero.getBoundingClientRect().bottom > SECTION_ANCHOR_Y
+        : false;
+      setOverHero(heroVisible);
+
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      const firstPanel = hero?.firstElementChild as
+        HTMLElement | null | undefined;
+      setSeamTop(
+        isMobile && heroVisible && firstPanel
+          ? firstPanel.getBoundingClientRect().bottom
+          : null,
       );
     };
     update();
@@ -115,7 +128,8 @@ export function ScrollToNewArrivalsButton() {
       type="button"
       aria-label={atBottom ? t("scroll.top") : t("scroll.next")}
       onClick={handleClick}
-      className={`focus-visible:outline-accent fixed bottom-6 left-1/2 z-40 flex h-[60px] w-[60px] -translate-x-1/2 items-center justify-center rounded-full shadow-xl ${overHero ? "bg-white text-black" : "bg-black text-white"} motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}
+      style={seamTop !== null ? { top: seamTop - 30 } : undefined}
+      className={`focus-visible:outline-accent fixed left-1/2 z-40 flex h-[60px] w-[60px] -translate-x-1/2 items-center justify-center rounded-full shadow-xl ${seamTop === null ? "bottom-6" : ""} ${overHero ? "bg-white text-black" : "bg-black text-white"} motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}
     >
       {atBottom ? ICON_UP : ICON_DOWN}
     </button>
