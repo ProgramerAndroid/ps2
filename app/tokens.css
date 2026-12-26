@@ -893,6 +893,22 @@
   filter: invert(1);
 }
 
+/* The mobile menu icon turns 90° while the side menu is open. The drawer's open state
+   is read from the page with :has(), so no script is needed. */
+.menu-trigger-icon {
+  transition: rotate 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body:has(.drawer-left[open]) .menu-trigger-icon {
+  rotate: 90deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-trigger-icon {
+    transition: none;
+  }
+}
+
 /* The homepage scroll button is always white with a black arrow in night mode. */
 :root[data-theme="dark"] .scroll-fab {
   background-color: #ffffff;

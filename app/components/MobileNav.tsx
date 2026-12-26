@@ -152,7 +152,7 @@ export function MobileNavTrigger() {
       <img
         src="/icons/icon-menu.svg"
         alt=""
-        className="size-5"
+        className="menu-trigger-icon size-5"
         aria-hidden="true"
       />
     </button>
