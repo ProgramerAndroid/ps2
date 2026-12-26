@@ -12,7 +12,10 @@ import {
   useRouteLoaderData,
 } from "react-router";
 
-import { CartAnalyticsTracker, PageViewedTracker } from "~/components/AnalyticsTrackers";
+import {
+  CartAnalyticsTracker,
+  PageViewedTracker,
+} from "~/components/AnalyticsTrackers";
 import { AnnouncementBar } from "~/components/AnnouncementBar";
 import { CartDrawer } from "~/components/CartDrawer";
 import { Footer } from "~/components/Footer";
@@ -21,15 +24,22 @@ import { SearchDrawer } from "~/components/SearchDrawer";
 import { CartProvider } from "~/lib/cart";
 import { cartHandlers } from "~/lib/cart-handlers";
 import { useNonce } from "~/lib/csp";
-import { createRequestCustomerAccount, customerAccountContext } from "~/lib/customer-account";
+import {
+  createRequestCustomerAccount,
+  customerAccountContext,
+} from "~/lib/customer-account";
 import { envContext } from "~/lib/env";
 import { resolveLocale, useTranslator } from "~/lib/i18n";
 import { predictiveSearchHandlers } from "~/lib/predictive-search-handlers";
 import { loadRootLayout } from "~/lib/root-layout";
+import { THEME_INIT_SCRIPT } from "~/lib/theme";
 import { routeTemplates } from "~/lib/route-templates";
 import { createEphemeralSessionManager } from "~/lib/session";
 import { analyticsConsent, resolveShopIdentity } from "~/lib/shop";
-import { createRequestStorefrontClient, storefrontClientContext } from "~/lib/storefront";
+import {
+  createRequestStorefrontClient,
+  storefrontClientContext,
+} from "~/lib/storefront";
 
 import type { Route } from "./+types/root";
 
@@ -37,7 +47,11 @@ import appStylesHref from "./app.css?url";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+  {
+    rel: "preconnect",
+    href: "https://fonts.gstatic.com",
+    crossOrigin: "anonymous",
+  },
   {
     rel: "stylesheet",
     href: "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Parisienne&display=swap",
@@ -56,9 +70,14 @@ export const middleware: Route.MiddlewareFunction[] = [
       context.waitUntil,
     );
     const requestContext = storefrontClient.requestContext;
-    const customerAccount = await createRequestCustomerAccount(request, env, requestContext);
+    const customerAccount = await createRequestCustomerAccount(
+      request,
+      env,
+      requestContext,
+    );
     const sessionManager =
-      customerAccount?.customerAccount.sessionManager ?? createEphemeralSessionManager(request);
+      customerAccount?.customerAccount.sessionManager ??
+      createEphemeralSessionManager(request);
 
     const shopifyRoute = handleShopifyRoutes({
       request,
@@ -74,13 +93,19 @@ export const middleware: Route.MiddlewareFunction[] = [
     if (shopifyRoute) return shopifyRoute;
 
     context.set(storefrontClientContext, storefrontClient);
-    context.set(customerAccountContext, customerAccount?.customerAccount ?? null);
+    context.set(
+      customerAccountContext,
+      customerAccount?.customerAccount ?? null,
+    );
 
     const response = await next();
     // The page language follows the browser's Accept-Language, so caches must key on it.
     response.headers.append("Vary", "Accept-Language");
-    const sessionHeaders = new Headers((await sessionManager.commit?.()) ?? undefined);
-    for (const [name, value] of sessionHeaders) response.headers.append(name, value);
+    const sessionHeaders = new Headers(
+      (await sessionManager.commit?.()) ?? undefined,
+    );
+    for (const [name, value] of sessionHeaders)
+      response.headers.append(name, value);
     if (response.status === 404) {
       const redirect = await handleShopifyRedirects({
         request,
@@ -126,6 +151,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {rootData ? (
           <ShopifyScripts
             nonce={nonce}

@@ -14,18 +14,25 @@ export const LOCALES: readonly Locale[] = ["en", "pl"];
  * Picks the storefront language from an `Accept-Language` header (the browser's language
  * settings), honouring q-values. Falls back to English when no supported language matches.
  */
-export function resolveLocale(acceptLanguage: string | null | undefined): Locale {
+export function resolveLocale(
+  acceptLanguage: string | null | undefined,
+): Locale {
   if (!acceptLanguage) return DEFAULT_LOCALE;
 
   const ranked = acceptLanguage
     .split(",")
     .map((part) => {
       const [tag = "", ...params] = part.trim().split(";");
-      const qParam = params.map((param) => param.trim()).find((param) => param.startsWith("q="));
+      const qParam = params
+        .map((param) => param.trim())
+        .find((param) => param.startsWith("q="));
       const quality = qParam === undefined ? 1 : Number(qParam.slice(2));
       return { tag: tag.trim().toLowerCase(), quality };
     })
-    .filter((entry) => entry.tag !== "" && Number.isFinite(entry.quality) && entry.quality > 0)
+    .filter(
+      (entry) =>
+        entry.tag !== "" && Number.isFinite(entry.quality) && entry.quality > 0,
+    )
     .sort((a, b) => b.quality - a.quality);
 
   for (const { tag } of ranked) {
@@ -76,7 +83,8 @@ const en = {
   "footer.paymentMethods": "Payment methods",
   "search.searchProducts": "Search products",
   "search.viewAll": "View all results for “{term}”",
-  "search.unavailable": "Suggestions are unavailable right now. Use the full search page instead.",
+  "search.unavailable":
+    "Suggestions are unavailable right now. Use the full search page instead.",
   "search.searching": "Searching…",
   "search.noResults": "No results for “{term}”",
   "product.soldOut": "Sold out",
@@ -93,7 +101,8 @@ const en = {
   "hero.shopNow": "Shop now",
   "home.newArrivals": "New arrivals",
   "home.shopByCategory": "Shop by category",
-  "home.metaDescription": "Shop new arrivals and featured categories at {shop}.",
+  "home.metaDescription":
+    "Shop new arrivals and featured categories at {shop}.",
   "page.home": "Home",
   "page.collections": "Collections",
   "page.collection": "Collection",
@@ -107,7 +116,8 @@ const en = {
   "collections.metaDescription": "Browse all {shop} collections.",
   "collection.metaDescription": "Shop the {shop} collection page.",
   "collection.noProducts": "No products found",
-  "collection.noProductsHint": "Try removing filters to see more products in this collection.",
+  "collection.noProductsHint":
+    "Try removing filters to see more products in this collection.",
   "collection.clearFilters": "Clear all filters",
   "collection.showing": "Showing {count}",
   "collection.showingProducts.one": "Showing {count} product",
@@ -180,13 +190,16 @@ const en = {
   "product.description": "Description",
   "product.more": "More products",
   "about.underConstruction": "Paris Iskra is under construction",
-  "home.heroLeftTitle": "Your AI assistant in the world of vintage – technology that guides you toward authentic beauty",
+  "home.heroLeftTitle":
+    "Your AI assistant in the world of vintage – technology that guides you toward authentic beauty",
   "home.heroLeftSubtitle": "",
   "home.heroRightTitle": "Shop preloved fashion in your",
   "home.heroRightSubtitle": "unique style, shape and size",
   "home.explore": "Explore",
   "home.discover": "Discover",
   "nav.ourStory": "Our Story",
+  "theme.night": "Night mode",
+  "theme.day": "Day mode",
   "aiCurator.label": "Inspire me",
   "product.back": "Back",
   "scroll.next": "Next section",
@@ -197,7 +210,8 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 // Polish has extra plural categories (few, many) beyond the English one/other pair.
-const pl: Record<MessageKey, string> & Partial<Record<`${string}.few` | `${string}.many`, string>> = {
+const pl: Record<MessageKey, string> &
+  Partial<Record<`${string}.few` | `${string}.many`, string>> = {
   "common.close": "Zamknij",
   "common.quantity": "Ilość",
   "common.product": "Produkt",
@@ -241,7 +255,8 @@ const pl: Record<MessageKey, string> & Partial<Record<`${string}.few` | `${strin
   "footer.paymentMethods": "Metody płatności",
   "search.searchProducts": "Szukaj produktów",
   "search.viewAll": "Zobacz wszystkie wyniki dla „{term}”",
-  "search.unavailable": "Podpowiedzi są teraz niedostępne. Skorzystaj z pełnej wyszukiwarki.",
+  "search.unavailable":
+    "Podpowiedzi są teraz niedostępne. Skorzystaj z pełnej wyszukiwarki.",
   "search.searching": "Szukam…",
   "search.noResults": "Brak wyników dla „{term}”",
   "product.soldOut": "Wyprzedane",
@@ -262,7 +277,8 @@ const pl: Record<MessageKey, string> & Partial<Record<`${string}.few` | `${strin
   "hero.shopNow": "Kup teraz",
   "home.newArrivals": "Nowości",
   "home.shopByCategory": "Kupuj według kategorii",
-  "home.metaDescription": "Kupuj nowości i wyróżnione kategorie w sklepie {shop}.",
+  "home.metaDescription":
+    "Kupuj nowości i wyróżnione kategorie w sklepie {shop}.",
   "page.home": "Strona główna",
   "page.collections": "Kolekcje",
   "page.collection": "Kolekcja",
@@ -276,7 +292,8 @@ const pl: Record<MessageKey, string> & Partial<Record<`${string}.few` | `${strin
   "collections.metaDescription": "Przeglądaj wszystkie kolekcje sklepu {shop}.",
   "collection.metaDescription": "Zobacz kolekcję {shop}.",
   "collection.noProducts": "Nie znaleziono produktów",
-  "collection.noProductsHint": "Spróbuj usunąć filtry, aby zobaczyć więcej produktów w tej kolekcji.",
+  "collection.noProductsHint":
+    "Spróbuj usunąć filtry, aby zobaczyć więcej produktów w tej kolekcji.",
   "collection.clearFilters": "Wyczyść wszystkie filtry",
   "collection.showing": "Pokazano {count}",
   "collection.showingProducts.one": "Pokazano {count} produkt",
@@ -322,7 +339,8 @@ const pl: Record<MessageKey, string> & Partial<Record<`${string}.few` | `${strin
   "search.showingOf": "Pokazano {count} z {total} wyników",
   "search.clear": "Wyczyść wyszukiwanie",
   "search.results": "Wyniki wyszukiwania",
-  "search.checkSpelling": "Sprawdź pisownię lub spróbuj bardziej ogólnego hasła.",
+  "search.checkSpelling":
+    "Sprawdź pisownię lub spróbuj bardziej ogólnego hasła.",
   "account.title": "Konto",
   "account.signIn": "Zaloguj się",
   "account.signInHint": "Zaloguj się, aby zobaczyć swoje zamówienia.",
@@ -353,13 +371,16 @@ const pl: Record<MessageKey, string> & Partial<Record<`${string}.few` | `${strin
   "product.description": "Opis",
   "product.more": "Więcej produktów",
   "about.underConstruction": "Paris Iskra jest w budowie",
-  "home.heroLeftTitle": "Twój asystent AI w świecie vintage. Technologia, która prowadzi Cię do autentycznego piękna",
+  "home.heroLeftTitle":
+    "Twój asystent AI w świecie vintage. Technologia, która prowadzi Cię do autentycznego piękna",
   "home.heroLeftSubtitle": "",
   "home.heroRightTitle": "Kupuj modę z drugiej ręki w swoim",
   "home.heroRightSubtitle": "unikalnym stylu, kroju i rozmiarze",
   "home.explore": "Eksploruj",
   "home.discover": "Odkrywaj",
   "nav.ourStory": "Nasza historia",
+  "theme.night": "Tryb nocny",
+  "theme.day": "Tryb dzienny",
   "aiCurator.label": "Zainspiruj mnie",
   "product.back": "Wstecz",
   "scroll.next": "Następna sekcja",
@@ -404,7 +425,8 @@ export function createTranslator(locale: Locale): Translator {
     t: (key, vars) => interpolate(catalog[key] ?? en[key], vars),
     plural: (base, count, vars) => {
       const category = rules.select(count);
-      const template = catalog[`${base}.${category}`] ?? catalog[`${base}.other`] ?? base;
+      const template =
+        catalog[`${base}.${category}`] ?? catalog[`${base}.other`] ?? base;
       return interpolate(template, { count, ...vars });
     },
   };
@@ -417,7 +439,8 @@ export function createTranslator(locale: Locale): Translator {
 export function translatorFromRootMatch(
   rootMatch: { loaderData?: unknown } | null | undefined,
 ): Translator {
-  const data = rootMatch?.loaderData as { uiLocale?: Locale } | null | undefined;
+  const data = rootMatch?.loaderData as
+    { uiLocale?: Locale } | null | undefined;
   return createTranslator(data?.uiLocale ?? DEFAULT_LOCALE);
 }
 
