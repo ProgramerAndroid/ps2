@@ -893,6 +893,12 @@
   filter: invert(1);
 }
 
+/* The homepage scroll button is always white with a black arrow in night mode. */
+:root[data-theme="dark"] .scroll-fab {
+  background-color: #ffffff;
+  color: #000000;
+}
+
 @utility bleed-full {
   margin-inline: calc(-1 * var(--spacing-margin) - max(0px, (100vw - var(--spacing-page)) / 2));
   width: calc(100% + 2 * var(--spacing-margin) + max(0px, 100vw - var(--spacing-page)));

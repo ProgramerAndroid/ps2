@@ -129,7 +129,7 @@ export function ScrollToNewArrivalsButton() {
       aria-label={atBottom ? t("scroll.top") : t("scroll.next")}
       onClick={handleClick}
       style={seamTop !== null ? { top: seamTop - 30 } : undefined}
-      className={`focus-visible:outline-accent fixed left-1/2 z-40 flex h-[60px] w-[60px] -translate-x-1/2 items-center justify-center rounded-full shadow-xl ${seamTop === null ? "bottom-6" : ""} ${overHero ? "bg-white text-black" : "bg-black text-white"} motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}
+      className={`scroll-fab focus-visible:outline-accent fixed left-1/2 z-40 flex h-[60px] w-[60px] -translate-x-1/2 items-center justify-center rounded-full shadow-xl ${seamTop === null ? "bottom-6" : ""} ${overHero ? "bg-white text-black" : "bg-black text-white"} motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}
     >
       {atBottom ? ICON_UP : ICON_DOWN}
     </button>
