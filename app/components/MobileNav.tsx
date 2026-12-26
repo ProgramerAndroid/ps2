@@ -42,10 +42,18 @@ export function MobileNav() {
             aria-label={t("common.close")}
             onClick={() => closeMobileNavDrawer()}
           >
+            {/* Phones: the hamburger icon, turned 90° while the menu is open (see .menu-trigger-icon). */}
+            <img
+              src="/icons/icon-menu.svg"
+              alt=""
+              className="menu-trigger-icon size-5 max-md:block md:hidden"
+              aria-hidden="true"
+            />
+            {/* Desktop keeps the × icon. */}
             <img
               src="/icons/icon-x.svg"
               alt=""
-              className="size-5 md:size-7"
+              className="size-7 max-md:hidden"
               aria-hidden="true"
             />
           </button>
