@@ -6,8 +6,8 @@ import { useCart, useCartForm } from "~/lib/cart";
 import { closeCartDrawer, configureOpenCartAction, CART_DRAWER_ID } from "~/lib/cart-drawer";
 import { useTranslator } from "~/lib/i18n";
 import { formatPrice } from "~/lib/money";
-import { AI_CURATOR_STAR_POINTS } from "./AiCuratorPanel";
 
+import { AI_CURATOR_STAR_POINTS } from "./AiCuratorPanel";
 import { publishCartViewed } from "./AnalyticsTrackers";
 
 function CartErrorBanner() {
@@ -337,11 +337,11 @@ export function CartDrawer() {
           </div>
           <CartErrorBanner />
           <div className="relative flex-1 overflow-y-auto p-4">
-            {/* One spark that travels down the cart, as in the side menu (see .cart-travel-spark). */}
+            {/* One spark that travels down the cart, as in the side menu (see .travel-spark). */}
             <svg
               viewBox="0 0 24 24"
               fill="currentColor"
-              className="cart-travel-spark pointer-events-none absolute start-0 size-4"
+              className="travel-spark pointer-events-none absolute start-0 size-4"
               aria-hidden="true"
             >
               <polygon points={AI_CURATOR_STAR_POINTS} />

@@ -893,14 +893,23 @@
   filter: invert(1);
 }
 
-/* The mobile menu icon turns 90° while the side menu is open. The drawer's open state
-   is read from the page with :has(), so no script is needed. */
+/* ─── Drawer motion ──────────────────────────────────────────────────────────
+   The side menu (left) and the cart (right) slide in over 500ms. Their opening
+   sequences share the dimmed backdrop, the travelling spark and the item reveal.
+   Reduced motion turns off everything except the final, settled state. */
+
+/* The hamburger icon turns 90° while the side menu is open. The open state is read
+   from the page with :has(), so no script is needed. */
 .menu-trigger-icon {
   transition: rotate 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The side menu and the cart drawer slide in from their edge over 500ms, with the same
-   easing. The menu slides from the left and the cart from the right. */
+body:has(.drawer-left[open]) .menu-trigger-icon {
+  rotate: 90deg;
+}
+
+/* Both drawers slide from their own edge with the same easing. The cart starts
+   off-screen to the right; @starting-style gives the opening transition its start. */
 .drawer-left.menu-drawer,
 .drawer-right.cart-drawer {
   transition:
@@ -919,10 +928,6 @@
   }
 }
 
-body:has(.drawer-left[open]) .menu-trigger-icon {
-  rotate: 90deg;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .menu-trigger-icon,
   .drawer-left.menu-drawer,
@@ -931,55 +936,54 @@ body:has(.drawer-left[open]) .menu-trigger-icon {
   }
 }
 
-/* Menu opening sequence, about 500ms in total: the page darkens, the panel slides in,
-   the labels focus in one after another, then the active spark lights up. The
-   animations run whenever the dialog is rendered open, so they replay on every open.
-   Reduced motion skips them all. */
-@keyframes menu-backdrop-in {
+/* ─── Keyframes ──────────────────────────────────────────────────────────────
+   These run whenever a dialog is rendered open, so they replay on every open. */
+
+@keyframes backdrop-in {
   from { background: rgb(0 0 0 / 0); }
   to { background: rgb(0 0 0 / 0.3); }
 }
 
-@keyframes menu-label-in {
+/* A label or item comes into focus: it un-blurs and fades in. */
+@keyframes item-in {
   from { opacity: 0; filter: blur(6px); }
   to { opacity: 1; filter: blur(0); }
 }
 
-@keyframes menu-spark-on {
+/* A spark appears: it grows from half size and turns upright. */
+@keyframes spark-in {
   from { opacity: 0; transform: rotate(-45deg) scale(0.5); }
   to { opacity: 1; transform: rotate(0) scale(1); }
 }
 
-@keyframes menu-spark-appear {
-  from { opacity: 0; transform: rotate(-45deg) scale(0.5); }
-  to { opacity: 1; transform: rotate(0) scale(1); }
-}
-
-/* The travelling spark is centred on each row in turn (the list has four rows). */
-@keyframes menu-spark-travel {
+/* The travelling spark is centred on each of the menu's four rows in turn. */
+@keyframes spark-travel {
   0% { top: 12.5%; }
   33.3% { top: 37.5%; }
   66.7% { top: 62.5%; }
   100% { top: 87.5%; }
 }
 
-@keyframes menu-spark-fade {
+@keyframes spark-out {
   from { opacity: 1; }
   to { opacity: 0; }
 }
 
-/* The hamburger turns into the × as the menu opens. Both icons are stacked in the
-   close button; the base state is the × alone, which is what reduced motion shows. */
-@keyframes menu-hamburger-to-x {
+/* The hamburger turns into the × as the menu opens. */
+@keyframes hamburger-to-x {
   from { opacity: 1; rotate: 0deg; }
   to { opacity: 0; rotate: 90deg; }
 }
 
-@keyframes menu-x-from-hamburger {
+@keyframes x-from-hamburger {
   from { opacity: 0; rotate: -90deg; }
   to { opacity: 1; rotate: 0deg; }
 }
 
+/* ─── Resting state ──────────────────────────────────────────────────────────
+   Shown when nothing is animating, including under reduced motion. */
+
+/* The close button stacks two icons; only the × is visible until the menu opens. */
 .menu-close-hamburger {
   opacity: 0;
 }
@@ -988,36 +992,41 @@ body:has(.drawer-left[open]) .menu-trigger-icon {
   opacity: 1;
 }
 
-.menu-travel-spark,
-.cart-travel-spark {
+/* The travelling spark is hidden until the animation starts it. */
+.travel-spark {
   opacity: 0;
   translate: 0 -50%;
 }
 
+/* ─── Opening sequences ─────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
-  .drawer-left.menu-drawer[open]::backdrop {
-    animation: menu-backdrop-in 500ms ease-out both;
+  /* Shared by the menu and the cart. */
+  .drawer-left.menu-drawer[open]::backdrop,
+  .drawer-right.cart-drawer[open]::backdrop {
+    animation: backdrop-in 500ms ease-out both;
   }
 
+  /* Appears beside the first item at 150ms, travels down from 250ms to 730ms, and
+     fades out at the end. */
+  .drawer-left.menu-drawer[open] .travel-spark,
+  .drawer-right.cart-drawer[open] .travel-spark {
+    animation:
+      spark-in 100ms ease-out 150ms both,
+      spark-travel 480ms linear 250ms both,
+      spark-out 150ms ease-out 730ms both;
+  }
+
+  /* Side menu: the hamburger-to-× swap, then the item reveal timed to the spark. */
   .drawer-left.menu-drawer[open] .menu-close-hamburger {
-    animation: menu-hamburger-to-x 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: hamburger-to-x 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .drawer-left.menu-drawer[open] .menu-close-x {
-    animation: menu-x-from-hamburger 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: x-from-hamburger 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* Appear next to the first item, travel down (250–730ms), then fade out at the last. */
-  .drawer-left.menu-drawer[open] .menu-travel-spark {
-    animation:
-      menu-spark-appear 100ms ease-out 150ms both,
-      menu-spark-travel 480ms linear 250ms both,
-      menu-spark-fade 150ms ease-out 730ms both;
-  }
-
-  /* Each item is revealed as the spark reaches its row. */
   .drawer-left.menu-drawer nav li {
-    animation: menu-label-in 220ms ease-out both;
+    animation: item-in 220ms ease-out both;
   }
 
   .drawer-left.menu-drawer nav li:nth-child(1) { animation-delay: 250ms; }
@@ -1027,23 +1036,12 @@ body:has(.drawer-left[open]) .menu-trigger-icon {
 
   /* The active item's spark lights once the travelling spark has faded. */
   .drawer-left.menu-drawer[open] .menu-spark-active {
-    animation: menu-spark-on 200ms ease-out 760ms both;
+    animation: spark-in 200ms ease-out 760ms both;
   }
 
-  /* The cart uses the same backdrop dim, spark and blur-in of each item as the menu. */
-  .drawer-right.cart-drawer[open]::backdrop {
-    animation: menu-backdrop-in 500ms ease-out both;
-  }
-
-  .drawer-right.cart-drawer[open] .cart-travel-spark {
-    animation:
-      menu-spark-appear 100ms ease-out 150ms both,
-      menu-spark-travel 480ms linear 250ms both,
-      menu-spark-fade 150ms ease-out 730ms both;
-  }
-
+  /* Cart: each line item is revealed in turn, a little faster than the menu. */
   .drawer-right.cart-drawer ul > li {
-    animation: menu-label-in 220ms ease-out both;
+    animation: item-in 220ms ease-out both;
   }
 
   .drawer-right.cart-drawer ul > li:nth-child(1) { animation-delay: 250ms; }
