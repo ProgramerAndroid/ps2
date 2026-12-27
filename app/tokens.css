@@ -969,10 +969,10 @@ body:has(.drawer-left[open]) .menu-trigger-icon {
   to { opacity: 0; }
 }
 
-/* The hamburger turns into the × as the menu opens. */
-@keyframes hamburger-to-x {
-  from { opacity: 1; rotate: 0deg; }
-  to { opacity: 0; rotate: 90deg; }
+/* The menu's close hamburger rotates 90° as the menu opens. */
+@keyframes hamburger-rotate {
+  from { rotate: 0deg; }
+  to { rotate: 90deg; }
 }
 
 @keyframes x-from-hamburger {
@@ -983,13 +983,14 @@ body:has(.drawer-left[open]) .menu-trigger-icon {
 /* ─── Resting state ──────────────────────────────────────────────────────────
    Shown when nothing is animating, including under reduced motion. */
 
-/* The close button stacks two icons; only the × is visible until the menu opens. */
-.menu-close-hamburger {
-  opacity: 0;
-}
-
+/* The close button shows the hamburger on phones and the × on desktop. */
 .menu-close-x {
   opacity: 1;
+}
+
+/* Open menu: the hamburger sits at 90°. Set without motion so reduced-motion users get it too. */
+.drawer-left.menu-drawer[open] .menu-close-hamburger {
+  rotate: 90deg;
 }
 
 /* The travelling spark is hidden until the animation starts it. */
@@ -1024,9 +1025,9 @@ body:has(.drawer-left[open]) .menu-trigger-icon {
       spark-out 150ms ease-out 1150ms both;
   }
 
-  /* Side menu: the hamburger-to-× swap, then the item reveal timed to the spark. */
+  /* Side menu: the close hamburger turns 90° as the panel slides out, then the item reveal timed to the spark. */
   .drawer-left.menu-drawer[open] .menu-close-hamburger {
-    animation: hamburger-to-x 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: hamburger-rotate 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .drawer-left.menu-drawer[open] .menu-close-x {

@@ -132,17 +132,18 @@ export function MobileNav() {
             aria-label={t("common.close")}
             onClick={() => closeMobileNavDrawer()}
           >
-            {/* Phones: the hamburger turns into the × as the menu opens (see .menu-close-hamburger). */}
+            {/* Phones: the hamburger rotates 90° as the menu opens (see .menu-close-hamburger). */}
             <img
               src="/icons/icon-menu.svg"
               alt=""
               className="menu-close-hamburger absolute inset-0 m-auto size-5 md:hidden"
               aria-hidden="true"
             />
+            {/* Desktop only: the × close icon. */}
             <img
               src="/icons/icon-x.svg"
               alt=""
-              className="menu-close-x absolute inset-0 m-auto size-5 md:size-7"
+              className="menu-close-x absolute inset-0 m-auto hidden size-5 md:block md:size-7"
               aria-hidden="true"
             />
           </button>
