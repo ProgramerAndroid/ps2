@@ -10,7 +10,7 @@ Curator API contract
 Recommendation rules
 [x] 18. Validate requests with Zod. Test: Reject negative budgets, unknown modes, and text over 500 characters.
 [x] 19. Check publication status and variant availability. Test: Exclude B, G, and F in size S. Keep F in M.
-20. Calculate prices in the smallest unit of a single currency. Test: C + D fits a PLN 800 budget but exceeds PLN 750.
+[x] 20. Calculate prices in the smallest unit of a single currency. Test: C + D fits a PLN 800 budget but exceeds PLN 750.
 21. Remove duplicates, the source product, and excluded IDs. Test: Given A,C,C,D with A as the source and D excluded, only C remains.
 22. Separate explore, similar, and complementary modes. Test: For A, E and H are similar, while C and D are complementary. Only explore works without a product ID.
 23. Use a Hydrogen server action, defaulting to POST /api/iskra. Test: The example below returns C and D. Invalid JSON returns 400. GET returns 405.
