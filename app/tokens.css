@@ -899,38 +899,24 @@
   transition: rotate 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The cart drawer opens like a theatre curtain: it is revealed from its centre line
-   outward to both edges instead of sliding in. The clip-path is animated, and the
-   transform is cleared so the panel stays in place. */
-.drawer-right.cart-drawer,
-.drawer-right.cart-drawer[open] {
-  transform: none;
-}
-
+/* The side menu and the cart drawer slide in from their edge over 500ms, with the same
+   easing. The menu slides from the left and the cart from the right. */
+.drawer-left.menu-drawer,
 .drawer-right.cart-drawer {
-  clip-path: inset(0 50% 0 50%);
-  transition:
-    clip-path 700ms cubic-bezier(0.65, 0, 0.35, 1),
-    overlay 700ms allow-discrete,
-    display 700ms allow-discrete;
-}
-
-.drawer-right.cart-drawer[open] {
-  clip-path: inset(0 0 0 0);
-}
-
-@starting-style {
-  .drawer-right.cart-drawer[open] {
-    clip-path: inset(0 50% 0 50%);
-  }
-}
-
-/* The side menu slides in from the left, like the other drawers, over 500ms. */
-.drawer-left.menu-drawer {
   transition:
     transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
     overlay 500ms allow-discrete,
     display 500ms allow-discrete;
+}
+
+.drawer-right.cart-drawer[open] {
+  transform: translateX(0);
+}
+
+@starting-style {
+  .drawer-right.cart-drawer[open] {
+    transform: translateX(100%);
+  }
 }
 
 body:has(.drawer-left[open]) .menu-trigger-icon {
@@ -1002,7 +988,8 @@ body:has(.drawer-left[open]) .menu-trigger-icon {
   opacity: 1;
 }
 
-.menu-travel-spark {
+.menu-travel-spark,
+.cart-travel-spark {
   opacity: 0;
   translate: 0 -50%;
 }
@@ -1042,6 +1029,27 @@ body:has(.drawer-left[open]) .menu-trigger-icon {
   .drawer-left.menu-drawer[open] .menu-spark-active {
     animation: menu-spark-on 200ms ease-out 760ms both;
   }
+
+  /* The cart uses the same backdrop dim, spark and blur-in of each item as the menu. */
+  .drawer-right.cart-drawer[open]::backdrop {
+    animation: menu-backdrop-in 500ms ease-out both;
+  }
+
+  .drawer-right.cart-drawer[open] .cart-travel-spark {
+    animation:
+      menu-spark-appear 100ms ease-out 150ms both,
+      menu-spark-travel 480ms linear 250ms both,
+      menu-spark-fade 150ms ease-out 730ms both;
+  }
+
+  .drawer-right.cart-drawer ul > li {
+    animation: menu-label-in 220ms ease-out both;
+  }
+
+  .drawer-right.cart-drawer ul > li:nth-child(1) { animation-delay: 250ms; }
+  .drawer-right.cart-drawer ul > li:nth-child(2) { animation-delay: 360ms; }
+  .drawer-right.cart-drawer ul > li:nth-child(3) { animation-delay: 470ms; }
+  .drawer-right.cart-drawer ul > li:nth-child(n + 4) { animation-delay: 580ms; }
 }
 
 /* The homepage scroll button is always white with a black arrow in night mode. */
