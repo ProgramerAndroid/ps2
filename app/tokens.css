@@ -1016,6 +1016,14 @@ body:has(.drawer-left[open]) .menu-trigger-icon {
       spark-out 150ms ease-out 730ms both;
   }
 
+  /* Cart: the spark travels more slowly than in the menu, and fades out at its end. */
+  .drawer-right.cart-drawer[open] .travel-spark {
+    animation:
+      spark-in 100ms ease-out 150ms both,
+      spark-travel 900ms linear 250ms both,
+      spark-out 150ms ease-out 1150ms both;
+  }
+
   /* Side menu: the hamburger-to-× swap, then the item reveal timed to the spark. */
   .drawer-left.menu-drawer[open] .menu-close-hamburger {
     animation: hamburger-to-x 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
