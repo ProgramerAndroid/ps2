@@ -5,8 +5,8 @@ Complete one step at a time. After a successful test, mark [x] and report the st
 Use TypeScript and the existing Shopify client. Use fetch on Oxygen. Keep secrets on the server. Never log conversations or keys. Shopify is the source of truth for prices, variants, and availability.
 Curator API contract
 [x] 15. Align TypeScript types with Explore and the product cards. Test: Both PL and EN pass type checking.
-16. Add ISKRA_ENABLED, ISKRA_VECTOR_ENABLED, and ISKRA_AI_ENABLED flags. Test: No new service calls occur by default.
-17. Mock the services using the existing test framework or Vitest. Test: The A–H catalog works offline.
+[x] 16. Add ISKRA_ENABLED, ISKRA_VECTOR_ENABLED, and ISKRA_AI_ENABLED flags. Test: No new service calls occur by default.
+[x] 17. Mock the services using the existing test framework or Vitest. Test: The A–H catalog works offline.
 Recommendation rules
 18. Validate requests with Zod. Test: Reject negative budgets, unknown modes, and text over 500 characters.
 19. Check publication status and variant availability. Test: Exclude B, G, and F in size S. Keep F in M.
@@ -58,3 +58,15 @@ Curator acceptance tests
 59. Simulate failures in an Oxygen preview. Test: Hide cards if Shopify cannot verify them. The storefront still works with ISKRA disabled.
 60. Document variable names without values, migrations, imports, and how to disable ISKRA. Test: Reproduce startup in a clean test environment.
 61. Prepare a readiness report. Test: Separate mock results, live service results, and blocked tests. Report costs and filter violations.
+
+Test data
+Create a fixed fictional catalog. Prices are in PLN. Use distinct product and variant IDs. Supply Shopify IDs in the format required by the adapter.
+ID	Product	Price	Status
+A	Art Deco brass lamp	490	Available
+B	Art Deco brass lamp	390	Sold
+C	Art Deco walnut side table	650	Available
+D	Art Deco glass vase	120	Available
+E	Milk glass lamp	720	Available
+F	Silk blouse	180	S unavailable, M available
+G	Brass wall sconce	250	Unpublished
+H	Ceramic lamp	350	Available

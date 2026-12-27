@@ -9,6 +9,12 @@ export type Env = {
   PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID?: string;
   SESSION_SECRET?: string;
   SHOP_ID?: string;
+  /** ISKRA master switch. Off unless set to "true" or "1". */
+  ISKRA_ENABLED?: string;
+  /** Vector search. Only active when ISKRA_ENABLED is on. */
+  ISKRA_VECTOR_ENABLED?: string;
+  /** AI ranking and explanations. Only active when ISKRA_ENABLED is on. */
+  ISKRA_AI_ENABLED?: string;
 };
 
 export const envContext = createContext<Env>();
