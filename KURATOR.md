@@ -9,7 +9,7 @@ Curator API contract
 [x] 17. Mock the services using the existing test framework or Vitest. Test: The A–H catalog works offline.
 Recommendation rules
 [x] 18. Validate requests with Zod. Test: Reject negative budgets, unknown modes, and text over 500 characters.
-19. Check publication status and variant availability. Test: Exclude B, G, and F in size S. Keep F in M.
+[x] 19. Check publication status and variant availability. Test: Exclude B, G, and F in size S. Keep F in M.
 20. Calculate prices in the smallest unit of a single currency. Test: C + D fits a PLN 800 budget but exceeds PLN 750.
 21. Remove duplicates, the source product, and excluded IDs. Test: Given A,C,C,D with A as the source and D excluded, only C remains.
 22. Separate explore, similar, and complementary modes. Test: For A, E and H are similar, while C and D are complementary. Only explore works without a product ID.
