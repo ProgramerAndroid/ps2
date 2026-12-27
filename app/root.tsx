@@ -29,7 +29,7 @@ import {
   customerAccountContext,
 } from "~/lib/customer-account";
 import { envContext } from "~/lib/env";
-import { resolveLocale, useTranslator } from "~/lib/i18n";
+import { resolveRequestLocale, useTranslator } from "~/lib/i18n";
 import { predictiveSearchHandlers } from "~/lib/predictive-search-handlers";
 import { loadRootLayout } from "~/lib/root-layout";
 import { THEME_INIT_SCRIPT } from "~/lib/theme";
@@ -99,8 +99,9 @@ export const middleware: Route.MiddlewareFunction[] = [
     );
 
     const response = await next();
-    // The page language follows the browser's Accept-Language, so caches must key on it.
-    response.headers.append("Vary", "Accept-Language");
+    // The page language follows the saved cookie, then the browser's Accept-Language, so
+    // caches must key on both.
+    response.headers.append("Vary", "Accept-Language, Cookie");
     const sessionHeaders = new Headers(
       (await sessionManager.commit?.()) ?? undefined,
     );
@@ -135,7 +136,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
     shopIdentity: resolveShopIdentity(env, layout.shopId),
     currency: layout.currency,
     locale: storefrontClient.locale,
-    uiLocale: resolveLocale(request.headers.get("accept-language")),
+    uiLocale: resolveRequestLocale(request),
   };
 }
 
@@ -151,7 +152,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* The CSP only allows inline scripts that carry the request nonce. */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {rootData ? (
           <ShopifyScripts
             nonce={nonce}

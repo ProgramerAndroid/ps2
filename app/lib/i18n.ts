@@ -25,8 +25,33 @@ export function useStoredLocale(): Locale | null {
   return LOCALES.find((locale) => locale === raw) ?? null;
 }
 
+/**
+ * Same choice, mirrored into a cookie so the server can render the saved language on the
+ * first response. localStorage alone is only visible after the page has loaded.
+ */
+export const LOCALE_COOKIE_NAME = LOCALE_STORAGE_KEY;
+const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
 export function saveLocale(locale: Locale): void {
   writeItem(LOCALE_STORAGE_KEY, locale);
+  if (typeof document !== "undefined") {
+    document.cookie = `${LOCALE_COOKIE_NAME}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
+  }
+}
+
+/**
+ * Server-side language for a request: the saved choice from the cookie when present,
+ * otherwise the browser's Accept-Language.
+ */
+export function resolveRequestLocale(request: Request): Locale {
+  const cookieHeader = request.headers.get("cookie") ?? "";
+  for (const part of cookieHeader.split(";")) {
+    const [name, ...value] = part.trim().split("=");
+    if (name !== LOCALE_COOKIE_NAME) continue;
+    const saved = LOCALES.find((locale) => locale === value.join("="));
+    if (saved) return saved;
+  }
+  return resolveLocale(request.headers.get("accept-language"));
 }
 
 /**

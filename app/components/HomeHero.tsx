@@ -32,7 +32,7 @@ export function HomeHero({ hero }: { hero: HomeHeroData }) {
       aria-labelledby="hero-heading"
     >
       <div className="flex flex-col items-center justify-center gap-8 bg-black px-8 py-20 text-center text-white">
-        <div className="font-nav flex flex-col justify-center uppercase md:min-h-[10rem]">
+        <div className="font-nav flex flex-col justify-center px-4 uppercase md:min-h-[10rem]">
           <p className="text-xl leading-snug font-medium tracking-[0.04em] md:text-2xl">
             {t("home.heroLeftTitle")}
           </p>

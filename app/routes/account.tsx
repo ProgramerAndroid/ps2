@@ -5,7 +5,7 @@ import { Link, useNavigation } from "react-router";
 import { customerAccountContext } from "~/lib/customer-account";
 import {
   createTranslator,
-  resolveLocale,
+  resolveRequestLocale,
   translatorFromRootMatch,
   useTranslator,
 } from "~/lib/i18n";
@@ -72,9 +72,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   const customerAccount = context.get(customerAccountContext);
   if (!customerAccount) return { status: "unavailable" } as const;
 
-  const { t } = createTranslator(
-    resolveLocale(request.headers.get("accept-language")),
-  );
+  const { t } = createTranslator(resolveRequestLocale(request));
   const { client, session, sessionManager, requestContext } = customerAccount;
   // Reading the token marks the response as personalized, so it is never cached.
   const accessToken = await session.getOrRefreshAccessToken(
