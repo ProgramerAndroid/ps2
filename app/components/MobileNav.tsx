@@ -186,9 +186,13 @@ export function MobileNav() {
                   <ThemeIcon theme={theme} />
                 </button>
               </li>
-              <li className="flex items-center justify-between gap-4 py-2">
-                <span className="text-on-surface text-base font-normal">{t("menu.language")}</span>
-                <div role="group" aria-label={t("menu.language")} className="flex gap-1">
+              <li className="min-h-touch-target text-on-surface flex items-center justify-between gap-4 rounded-sm text-xl font-normal">
+                <span className="flex min-w-0 items-center gap-2">
+                  {/* Same reserved spark slot as the links, so the label lines up with them. */}
+                  <span className="size-4 shrink-0" aria-hidden="true" />
+                  <span>{t("menu.language")}</span>
+                </span>
+                <div role="group" aria-label={t("menu.language")} className="-me-3 flex gap-1">
                   {LOCALES.map((code) => (
                     <button
                       key={code}
