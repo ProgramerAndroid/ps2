@@ -2,13 +2,32 @@
 // collection names) comes from the Storefront API in the store's own language; this file
 // only covers strings the app itself renders.
 
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { useRouteLoaderData } from "react-router";
+
+import { readItem, subscribeItems, writeItem } from "~/lib/local-storage";
 
 export type Locale = "en" | "pl";
 
 export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALES: readonly Locale[] = ["en", "pl"];
+
+/** The language the visitor picked in the menu. Overrides the browser-language default. */
+export const LOCALE_STORAGE_KEY = "paris-iskra-locale";
+
+/** The visitor's saved language, or null when they have not picked one. */
+export function useStoredLocale(): Locale | null {
+  const raw = useSyncExternalStore(
+    subscribeItems,
+    () => readItem(LOCALE_STORAGE_KEY),
+    () => null,
+  );
+  return LOCALES.find((locale) => locale === raw) ?? null;
+}
+
+export function saveLocale(locale: Locale): void {
+  writeItem(LOCALE_STORAGE_KEY, locale);
+}
 
 /**
  * Picks the storefront language from an `Accept-Language` header (the browser's language
@@ -204,6 +223,14 @@ const en = {
   "product.back": "Back",
   "scroll.next": "Next section",
   "scroll.top": "Back to top",
+  "menu.language": "Language",
+  "account.details": "Your details",
+  "account.detailsHint": "Saved in this browser only. Nothing is sent to the store.",
+  "account.name": "Name",
+  "account.email": "Email",
+  "account.saveDetails": "Save",
+  "account.clearDetails": "Clear saved details",
+  "account.detailsSaved": "Saved on this device.",
   // @@EN
 } as const;
 
@@ -385,6 +412,14 @@ const pl: Record<MessageKey, string> &
   "product.back": "Wstecz",
   "scroll.next": "Następna sekcja",
   "scroll.top": "Na górę",
+  "menu.language": "Język",
+  "account.details": "Twoje dane",
+  "account.detailsHint": "Zapisane tylko w tej przeglądarce. Nic nie jest wysyłane do sklepu.",
+  "account.name": "Imię i nazwisko",
+  "account.email": "E-mail",
+  "account.saveDetails": "Zapisz",
+  "account.clearDetails": "Usuń zapisane dane",
+  "account.detailsSaved": "Zapisano na tym urządzeniu.",
   // @@PL
 };
 
@@ -444,9 +479,13 @@ export function translatorFromRootMatch(
   return createTranslator(data?.uiLocale ?? DEFAULT_LOCALE);
 }
 
-/** Translator for the language the root loader resolved for this request. */
+/**
+ * Translator for the visitor's language: their saved choice if they picked one, otherwise
+ * the language the root loader resolved for this request.
+ */
 export function useTranslator(): Translator {
   const root = useRouteLoaderData<{ uiLocale?: Locale }>("root");
-  const locale = root?.uiLocale ?? DEFAULT_LOCALE;
+  const storedLocale = useStoredLocale();
+  const locale = storedLocale ?? root?.uiLocale ?? DEFAULT_LOCALE;
   return useMemo(() => createTranslator(locale), [locale]);
 }

@@ -1,4 +1,5 @@
 import { gql } from "@shopify/hydrogen/customer-account";
+import { useState } from "react";
 import { Link, useNavigation } from "react-router";
 
 import { customerAccountContext } from "~/lib/customer-account";
@@ -9,6 +10,11 @@ import {
   useTranslator,
 } from "~/lib/i18n";
 import { formatPrice } from "~/lib/money";
+import {
+  saveUserDetails,
+  useUserDetails,
+  type UserDetails,
+} from "~/lib/user-details";
 
 import { BackButton } from "~/components/BackButton";
 
@@ -138,7 +144,97 @@ export default function AccountRoute({ loaderData }: Route.ComponentProps) {
       {loaderData.status === "signed-in" ? (
         <Customer customer={loaderData.customer} />
       ) : null}
+      <LocalDetails />
     </main>
+  );
+}
+
+/** Name and email kept in this browser's localStorage. Shown whatever the sign-in state. */
+function LocalDetails() {
+  const { t } = useTranslator();
+  const saved = useUserDetails();
+  return (
+    <section
+      className="border-border mt-12 border-t pt-8"
+      aria-labelledby="local-details-heading"
+    >
+      <h2 id="local-details-heading" className="type-heading-md text-on-surface mb-2">
+        {t("account.details")}
+      </h2>
+      <p className="text-on-surface-secondary mb-6 max-w-xl text-sm">
+        {t("account.detailsHint")}
+      </p>
+      {/* Keyed on the saved value so the fields show it once the browser has read it. */}
+      <DetailsForm
+        key={saved ? `${saved.name}\n${saved.email}` : "empty"}
+        initial={saved}
+      />
+    </section>
+  );
+}
+
+function DetailsForm({ initial }: { initial: UserDetails | null }) {
+  const { t } = useTranslator();
+  const [name, setName] = useState(initial?.name ?? "");
+  const [email, setEmail] = useState(initial?.email ?? "");
+  const inputClass =
+    "text-on-surface border-border focus-visible:outline-accent min-h-touch-target w-full rounded border bg-transparent px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+
+  return (
+    <form
+      className="grid max-w-xl gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        saveUserDetails({ name: name.trim(), email: email.trim() });
+      }}
+    >
+      <label className="text-on-surface grid gap-1 text-sm">
+        {t("account.name")}
+        <input
+          type="text"
+          name="name"
+          autoComplete="name"
+          maxLength={100}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          className={inputClass}
+        />
+      </label>
+      <label className="text-on-surface grid gap-1 text-sm">
+        {t("account.email")}
+        <input
+          type="email"
+          name="email"
+          autoComplete="email"
+          maxLength={254}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          className={inputClass}
+        />
+      </label>
+      <div className="flex flex-wrap items-center gap-4">
+        <button
+          type="submit"
+          className={`button-primary cursor-pointer ${buttonClass}`}
+        >
+          {t("account.saveDetails")}
+        </button>
+        {initial ? (
+          <>
+            <p className="text-on-surface-secondary text-sm" role="status">
+              {t("account.detailsSaved")}
+            </p>
+            <button
+              type="button"
+              onClick={() => saveUserDetails(null)}
+              className="text-on-surface-secondary hover:text-on-surface cursor-pointer text-sm underline underline-offset-4"
+            >
+              {t("account.clearDetails")}
+            </button>
+          </>
+        ) : null}
+      </div>
+    </form>
   );
 }
 

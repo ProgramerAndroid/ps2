@@ -6,7 +6,7 @@ import {
   MOBILE_NAV_DRAWER_ID,
   openDialogFallback,
 } from "~/lib/cart-drawer";
-import { useTranslator } from "~/lib/i18n";
+import { LOCALES, saveLocale, useTranslator } from "~/lib/i18n";
 import { applyTheme, readTheme, type Theme } from "~/lib/theme";
 
 import { AI_CURATOR_STAR_POINTS } from "./AiCuratorPanel";
@@ -93,7 +93,7 @@ function isMenuLinkActive(linkPath: string, pathname: string): boolean {
 }
 
 export function MobileNav() {
-  const { t } = useTranslator();
+  const { t, locale } = useTranslator();
   const { pathname } = useLocation();
   const [theme, setTheme] = useState<Theme>("light");
 
@@ -185,6 +185,22 @@ export function MobileNav() {
                   </MenuItemLabel>
                   <ThemeIcon theme={theme} />
                 </button>
+              </li>
+              <li className="flex items-center justify-between gap-4 py-2">
+                <span className="text-on-surface text-base font-normal">{t("menu.language")}</span>
+                <div role="group" aria-label={t("menu.language")} className="flex gap-1">
+                  {LOCALES.map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      aria-pressed={locale === code}
+                      onClick={() => saveLocale(code)}
+                      className={`min-h-touch-target focus-visible:outline-accent rounded-sm px-3 text-base uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 hover:text-on-surface ${locale === code ? "text-on-surface font-medium underline underline-offset-4" : "text-on-surface-secondary font-normal"}`}
+                    >
+                      {code}
+                    </button>
+                  ))}
+                </div>
               </li>
             </ul>
           </nav>
