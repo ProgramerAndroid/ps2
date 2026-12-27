@@ -8,7 +8,7 @@ Curator API contract
 [x] 16. Add ISKRA_ENABLED, ISKRA_VECTOR_ENABLED, and ISKRA_AI_ENABLED flags. Test: No new service calls occur by default.
 [x] 17. Mock the services using the existing test framework or Vitest. Test: The A–H catalog works offline.
 Recommendation rules
-18. Validate requests with Zod. Test: Reject negative budgets, unknown modes, and text over 500 characters.
+[x] 18. Validate requests with Zod. Test: Reject negative budgets, unknown modes, and text over 500 characters.
 19. Check publication status and variant availability. Test: Exclude B, G, and F in size S. Keep F in M.
 20. Calculate prices in the smallest unit of a single currency. Test: C + D fits a PLN 800 budget but exceeds PLN 750.
 21. Remove duplicates, the source product, and excluded IDs. Test: Given A,C,C,D with A as the source and D excluded, only C remains.
