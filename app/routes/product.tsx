@@ -765,6 +765,7 @@ function ProductInfo({
   return (
     <div className="flex flex-col gap-3 md:sticky md:top-8 md:self-start">
       <div className="pt-0">
+        <p className="text-xs text-on-surface mb-1">Paris Iskra Vintage</p>
         <h1 className="type-heading-lg text-on-surface">{product.title}</h1>
         <PriceBlock product={product} selectedVariant={selectedVariant} />
         <InventoryHint selectedVariant={selectedVariant} />
