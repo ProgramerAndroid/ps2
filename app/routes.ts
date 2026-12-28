@@ -10,5 +10,6 @@ export default [
   route("account", "routes/account.tsx"),
   route("about", "routes/about.tsx"),
   route("robots.txt", "routes/robots.ts"),
+  route("api/iskra", "routes/api.iskra.ts"),
   route("*", "routes/catchall.tsx"),
 ] satisfies RouteConfig;

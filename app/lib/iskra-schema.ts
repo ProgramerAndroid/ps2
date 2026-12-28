@@ -1,34 +1,60 @@
 // Zod validation for ISKRA curator requests. Runs on the server before any service call.
 // Budgets are integers in the smallest currency unit (grosze for PLN), per step 20.
+// Product IDs are Shopify Product GIDs, or a fixture alias A–H that the handler resolves (step 9).
 
 import { z } from "zod";
 
-/** Maximum length of the free-text query, in characters. */
+/** Maximum length of the free-text message, in characters. */
 export const ISKRA_MAX_QUERY_LENGTH = 500;
 
-/** Shopify product GID, e.g. gid://shopify/Product/1001. */
+const SHOPIFY_PRODUCT_GID = /^gid:\/\/shopify\/Product\/\d+$/;
+/** Fixture alias for the test catalog (tests/iskra/catalog.fixture.ts). */
+const FIXTURE_ALIAS = /^[A-H]$/;
+
 const productIdSchema = z
   .string()
-  .regex(/^gid:\/\/shopify\/Product\/\d+$/, "productId must be a Shopify Product GID");
+  .trim()
+  .refine((value) => SHOPIFY_PRODUCT_GID.test(value) || FIXTURE_ALIAS.test(value), {
+    message: "productId must be a Shopify Product GID or fixture alias A–H",
+  });
 
-const baseSchema = z.object({
-  locale: z.enum(["en", "pl"]),
-  query: z.string().trim().max(ISKRA_MAX_QUERY_LENGTH).optional(),
-  /** Budget in minor units (e.g. 80000 = PLN 800). */
-  budget: z.number().int().nonnegative().optional(),
+const filtersSchema = z.strictObject({
+  maxTotalMinor: z.number().int().nonnegative().optional(),
+  currency: z
+    .string()
+    .regex(/^[A-Z]{3}$/, "currency must be a 3-letter ISO code")
+    .optional(),
 });
 
-const exploreSchema = baseSchema.extend({
-  mode: z.literal("explore"),
-  productId: productIdSchema.optional(),
-});
-
-const productModeSchema = baseSchema.extend({
-  mode: z.enum(["similar", "complementary"]),
-  productId: productIdSchema,
-});
-
-export const iskraRequestSchema = z.union([exploreSchema, productModeSchema]);
+/**
+ * Whole request. Cross-field rules are in superRefine:
+ * - global requests take no productId; product requests require one
+ * - chat requires non-empty message text; inspire may omit it
+ * - a budget needs a currency, so amounts are never compared across currencies
+ */
+export const iskraRequestSchema = z
+  .strictObject({
+    context: z.enum(["global", "product"]),
+    action: z.enum(["inspire", "chat"]),
+    productId: productIdSchema.nullable().optional(),
+    message: z.string().max(ISKRA_MAX_QUERY_LENGTH, `message must be at most ${ISKRA_MAX_QUERY_LENGTH} characters`).nullable().optional(),
+    filters: filtersSchema.optional(),
+    locale: z.enum(["en", "pl"]).optional(),
+  })
+  .superRefine((request, ctx) => {
+    if (request.context === "global" && request.productId) {
+      ctx.addIssue({ code: "custom", path: ["productId"], message: "global requests must not include productId" });
+    }
+    if (request.context === "product" && !request.productId) {
+      ctx.addIssue({ code: "custom", path: ["productId"], message: "product requests require productId" });
+    }
+    if (request.action === "chat" && !request.message?.trim()) {
+      ctx.addIssue({ code: "custom", path: ["message"], message: "chat requires message text" });
+    }
+    if (request.filters?.maxTotalMinor !== undefined && !request.filters.currency) {
+      ctx.addIssue({ code: "custom", path: ["filters", "currency"], message: "a budget requires a currency" });
+    }
+  });
 
 export type IskraRequestInput = z.infer<typeof iskraRequestSchema>;
 
