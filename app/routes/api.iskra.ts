@@ -4,9 +4,11 @@
 
 import type { ActionFunctionArgs } from "react-router";
 
+import { envContext } from "~/lib/env";
+import { readFixtureAliasesAllowed } from "~/lib/iskra-config";
 import { handleIskraInput } from "~/lib/iskra-handler";
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   let input: unknown;
   try {
     input = await request.json();
@@ -14,7 +16,8 @@ export async function action({ request }: ActionFunctionArgs) {
     return Response.json({ error: "invalid_json" }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 
-  const result = handleIskraInput(input);
+  const env = context.get(envContext);
+  const result = handleIskraInput(input, { allowFixtureAliases: readFixtureAliasesAllowed(env) });
   return Response.json(result.body, {
     status: result.status,
     headers: { "Cache-Control": "no-store" },

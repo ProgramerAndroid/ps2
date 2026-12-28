@@ -2,7 +2,7 @@
 // Shopify data is not connected yet (steps 10–13), so every valid request returns "fallback" with
 // no products and makes no service calls.
 
-import { parseIskraRequest } from "./iskra-schema";
+import { isFixtureAlias, parseIskraRequest } from "./iskra-schema";
 import { deriveIntent } from "./iskra-intent";
 import type { IskraRequest, IskraResponse } from "./iskra-types";
 
@@ -11,13 +11,24 @@ export type IskraHandlerResult = {
   body: IskraResponse | { error: "invalid_request"; issues: string[] };
 };
 
-export function handleIskraInput(input: unknown): IskraHandlerResult {
+export type IskraHandlerOptions = {
+  /** True only when the test catalog is enabled (see readFixtureAliasesAllowed). */
+  allowFixtureAliases?: boolean;
+};
+
+export function handleIskraInput(input: unknown, options: IskraHandlerOptions = {}): IskraHandlerResult {
   const parsed = parseIskraRequest(input);
   if (!parsed.success) {
     return { status: 400, body: { error: "invalid_request", issues: parsed.issues } };
   }
 
   const data = parsed.data;
+  if (data.productId && isFixtureAlias(data.productId) && !options.allowFixtureAliases) {
+    return {
+      status: 400,
+      body: { error: "invalid_request", issues: ["productId must be a Shopify Product GID"] },
+    };
+  }
   const request: IskraRequest = {
     context: data.context,
     action: data.action,

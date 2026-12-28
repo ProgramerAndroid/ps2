@@ -15,6 +15,8 @@ export type Env = {
   ISKRA_VECTOR_ENABLED?: string;
   /** AI ranking and explanations. Only active when ISKRA_ENABLED is on. */
   ISKRA_AI_ENABLED?: string;
+  /** Test catalog only. Lets requests use fixture aliases A–H instead of Shopify GIDs. Off unless "true" or "1". */
+  ISKRA_TEST_CATALOG?: string;
 };
 
 export const envContext = createContext<Env>();

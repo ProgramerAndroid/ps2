@@ -4,7 +4,7 @@
 import type { Env } from "./env";
 
 export type IskraEnvValues = Partial<
-  Pick<Env, "ISKRA_ENABLED" | "ISKRA_VECTOR_ENABLED" | "ISKRA_AI_ENABLED">
+  Pick<Env, "ISKRA_ENABLED" | "ISKRA_VECTOR_ENABLED" | "ISKRA_AI_ENABLED" | "ISKRA_TEST_CATALOG">
 >;
 
 export type IskraFlags = {
@@ -19,6 +19,14 @@ const ON_VALUES = new Set(["1", "true"]);
 
 function isOn(value: string | undefined): boolean {
   return value !== undefined && ON_VALUES.has(value.trim().toLowerCase());
+}
+
+/**
+ * Fixture aliases (A–H) are accepted only when ISKRA_TEST_CATALOG is on. Off by default, so a live
+ * request with "A" is rejected instead of reaching Shopify with a non-GID.
+ */
+export function readFixtureAliasesAllowed(env: IskraEnvValues | null | undefined): boolean {
+  return isOn(env?.ISKRA_TEST_CATALOG);
 }
 
 /**

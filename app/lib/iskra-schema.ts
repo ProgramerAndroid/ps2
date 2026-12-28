@@ -11,6 +11,11 @@ const SHOPIFY_PRODUCT_GID = /^gid:\/\/shopify\/Product\/\d+$/;
 /** Fixture alias for the test catalog (tests/iskra/catalog.fixture.ts). */
 const FIXTURE_ALIAS = /^[A-H]$/;
 
+/** True for a fixture alias (A–H). Only the test catalog may use these; see the handler option. */
+export function isFixtureAlias(productId: string): boolean {
+  return FIXTURE_ALIAS.test(productId);
+}
+
 const productIdSchema = z
   .string()
   .trim()
