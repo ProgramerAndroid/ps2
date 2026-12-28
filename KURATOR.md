@@ -32,7 +32,7 @@ Use one React modal with backdrop blur. Keep the current URL and render replies 
 ## Shopify Storefront API
 
 - [x] 10. Query both productRecommendations modes via GraphQL using the store’s market and language context. **Test:** Handle null and empty lists.
-- [ ] 11. Map results to a shared TypeScript type. **Test:** A missing image causes no error. A duplicate retains both sources.
+- [x] 11. Map results to a shared TypeScript type. **Test:** A missing image causes no error. A duplicate retains both sources.
 - [ ] 12. Use GraphQL search for Explore and missing complementary products. **Test:** Find C for A even when COMPLEMENTARY returns nothing.
 - [ ] 13. Refresh variants and prices before responding. **Test:** D disappears after it sells. A price increase for C triggers a budget check.
 - [ ] 14. Compare results with a Shopify test store. **Test:** Check an available product, an unpublished product, and a product with no recommendations.
