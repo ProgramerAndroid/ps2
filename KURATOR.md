@@ -40,7 +40,7 @@ Use one React modal with backdrop blur. Keep the current URL and render replies 
 ## Text index
 
 - [x] 15. Combine the title, category, style, era, materials, colors, and description. **Test:** Price changes and tag order do not affect the text.
-- [ ] 16. Track versions of the text, model, language, and vector dimensions. **Test:** Changing the model triggers reindexing.
+- [x] 16. Track versions of the text, model, language, and vector dimensions. **Test:** Changing the model triggers reindexing.
 - [ ] 17. Create a Supabase PostgreSQL migration using pgvector and vector(1536). **Test:** Repeated writes for the same store, product, language, and version create no duplicates.
 - [ ] 18. Configure RLS and SQL permissions for backend-only access. **Test:** Anonymous clients cannot read the table or call the RPC from step 19.
 - [ ] 19. Add a Supabase RPC using pgvector cosine distance (<=>). **Test:** An identical vector ranks first. Exclude other stores, languages, versions, and inactive records.
