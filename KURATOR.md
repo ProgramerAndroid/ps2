@@ -39,7 +39,7 @@ AI_MAX_RETRIES=1
 ```
 
 - [x] 4. Validate .env limits with Zod; reuse existing ISKRA flags. **Test:** Missing or invalid configuration blocks paid calls.
-- [ ] 5. Create a cost and call ledger in Supabase PostgreSQL with RLS. **Test:** Hydrogen restarts preserve counters; anonymous clients have no access.
+- [x] 5. Create a cost and call ledger in Supabase PostgreSQL with RLS. **Test:** Hydrogen restarts preserve counters; anonymous clients have no access.
 - [ ] 6. Before each OpenAI call, atomically reserve the maximum cost using PostgreSQL RPC, current model rates and token limits. **Test:** Concurrent requests cannot exceed the budget; missing rates or database failure block calls.
 - [ ] 7. Connect the shared Cost Guard to Responses API, embeddings, imports, webhooks and retries. **Test:** Every paid call consumes quota; retries cannot bypass limits.
 - [ ] 8. Settle actual usage after each response; retain reservations for unknown costs until reconciliation. Use UTC periods and integer micro-USD rounded up. **Test:** Timeouts and retries do not release uncertain reservations.
